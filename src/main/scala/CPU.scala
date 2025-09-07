@@ -21,14 +21,14 @@ class CPU extends MultiIOModule {
   /**
     You need to create the classes for these yourself
     */
-  // val IFBarrier  = Module(new IFBarrier).io
-  // val IDBarrier  = Module(new IDBarrier).io
-  // val EXBarrier  = Module(new EXBarrier).io
-  // val MEMBarrier = Module(new MEMBarrier).io
+   val IFBarrier  = Module(new IFBarrier).io
+   val IDBarrier  = Module(new IDBarrier).io
+   val EXBarrier  = Module(new EXBarrier).io
+   val MEMBarrier = Module(new MEMBarrier).io
 
   val ID  = Module(new InstructionDecode)
   val IF  = Module(new InstructionFetch)
-  // val EX  = Module(new Execute)
+  val EX  = Module(new Execute)
   val MEM = Module(new MemoryFetch)
   // val WB  = Module(new Execute) (You may not need this one?)
 
@@ -52,6 +52,53 @@ class CPU extends MultiIOModule {
 
 
   /**
-    TODO: Your code here
+    Pipeline connections
     */
+
+  // IF -> IFID Barrier
+  IFBarrier.PCIn := IF.io.PC
+  IFBarrier.instructionIn := IF.io.instruction 
+
+  // IFID Barrier -> ID
+  ID.io.instruction := IFBarrier.instructionOut
+
+  // ID -> IDEX Barrier
+  IDBarrier.op1In       := ID.io.op1
+  IDBarrier.op2In       := ID.io.op2
+  IDBarrier.aluOpIn     := ID.io.aluOp
+  IDBarrier.rdIn        := ID.io.rd
+  IDBarrier.regWriteIn  := ID.io.regWrite
+
+  // IDEX Barrier -> EX
+  EX.io.op1        := IDBarrier.op1Out
+  EX.io.op2        := IDBarrier.op2Out
+  EX.io.aluOp      := IDBarrier.aluOpOut
+  EX.io.rd         := IDBarrier.rdOut
+  EX.io.regWriteIn := IDBarrier.regWriteOut
+
+  // EX -> EXMEM Barrier
+  EXBarrier.aluResultIn := EX.io.aluResult
+  EXBarrier.rdIn        := EX.io.rdOut
+  EXBarrier.regWriteIn  := EX.io.regWriteOut
+
+  // EXMEM Barrier -> MEM
+  MEM.io.aluResult := EXBarrier.aluResultOut
+  MEM.io.rd        := EXBarrier.rdOut
+  MEM.io.regWrite  := EXBarrier.regWriteOut
+
+  // MEM -> MEMWB Barrier
+  MEMBarrier.writeDataIn := MEM.io.writeData
+  MEMBarrier.rdIn        := MEM.io.rdOut
+  MEMBarrier.regWriteIn  := MEM.io.regWriteOut
+
+  // Write Back (MEMWB Barrier -> Registers via ID)
+  // Utilisation des nouveaux ports IO de ID
+  ID.io.writeBack.writeEnable  := MEMBarrier.regWriteOut
+  ID.io.writeBack.writeAddress := MEMBarrier.rdOut
+  ID.io.writeBack.writeData    := MEMBarrier.writeDataOut
+
+  printf("EX Stage: ALUResult=%d, RD=%d, RegWrite=%b\n", 
+       EX.io.aluResult, EX.io.rdOut, EX.io.regWriteOut)
+  printf("WB Stage: WriteData=%d, WriteAddr=%d, WriteEnable=%b\n",
+       MEMBarrier.writeDataOut, MEMBarrier.rdOut, MEMBarrier.regWriteOut)
 }

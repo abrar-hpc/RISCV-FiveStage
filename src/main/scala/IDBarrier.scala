@@ -1,0 +1,26 @@
+package FiveStage
+
+import chisel3._
+import chisel3.experimental.MultiIOModule
+
+class IDBarrier extends MultiIOModule {
+  val io = IO(new Bundle {
+    val op1In       = Input(UInt(32.W))
+    val op2In       = Input(UInt(32.W))
+    val aluOpIn     = Input(UInt(4.W))
+    val rdIn        = Input(UInt(5.W))
+    val regWriteIn  = Input(Bool())
+
+    val op1Out      = Output(UInt(32.W))
+    val op2Out      = Output(UInt(32.W))
+    val aluOpOut    = Output(UInt(4.W))
+    val rdOut       = Output(UInt(5.W))
+    val regWriteOut = Output(Bool())
+  })
+
+  io.op1Out      := RegNext(io.op1In, 0.U(32.W))
+  io.op2Out      := RegNext(io.op2In, 0.U(32.W))
+  io.aluOpOut    := RegNext(io.aluOpIn, 0.U(4.W)) 
+  io.rdOut       := RegNext(io.rdIn, 0.U(5.W))
+  io.regWriteOut := RegNext(io.regWriteIn, false.B)
+}

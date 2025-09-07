@@ -18,6 +18,15 @@ class MemoryFetch() extends MultiIOModule {
 
   val io = IO(
     new Bundle {
+      // Inputs from EX stage 
+      val aluResult   = Input(UInt(32.W))
+      val rd          = Input(UInt(5.W))
+      val regWrite    = Input(Bool())
+      
+      // Outputs to WB 
+      val writeData   = Output(UInt(32.W))  // Donnée à écrire dans le registre
+      val rdOut       = Output(UInt(5.W))
+      val regWriteOut = Output(Bool())
     })
 
 
@@ -38,4 +47,11 @@ class MemoryFetch() extends MultiIOModule {
   DMEM.io.dataIn      := 0.U
   DMEM.io.dataAddress := 0.U
   DMEM.io.writeEnable := false.B
+
+  io.writeData   := io.aluResult 
+  io.rdOut       := io.rd       
+  io.regWriteOut := io.regWrite
+  
+  //printf("MEM Stage: ALUResult=%d, RD=%d, RegWrite=%b\n", 
+       //io.aluResult, io.rdOut, io.regWriteOut)
 }

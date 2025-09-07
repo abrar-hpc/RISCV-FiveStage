@@ -57,6 +57,7 @@ class Decoder() extends Module {
     /**
       TODO: Fill in the blanks
       */
+    ADDI   -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.ADD)
     )
 
 
