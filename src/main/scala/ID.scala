@@ -20,14 +20,17 @@ class InstructionDecode extends MultiIOModule {
     new Bundle {
       val instruction = Input(new Instruction)
       
-      // Sorties nécessaires pour EX stage
       val op1         = Output(UInt(32.W))
       val op2         = Output(UInt(32.W))
       val aluOp       = Output(UInt(4.W))
       val rd          = Output(UInt(5.W))
       val regWrite    = Output(Bool())
+
+      val memRead     = Output(Bool())
+      val memWrite    = Output(Bool())
+
+      val writeData   = Output(UInt(32.W))
       
-      // Entrées pour le writeback depuis WB stage
       val writeBack = Input(new Bundle {
         val writeEnable  = Bool()
         val writeAddress = UInt(5.W)
@@ -66,15 +69,12 @@ class InstructionDecode extends MultiIOModule {
   registers.io.writeAddress := io.writeBack.writeAddress
   registers.io.writeData    := io.writeBack.writeData
 
-  /**
-    * Génération des opérandes selon les signaux de contrôle
-    */
+
   
-  // Sélection de l'opérande 1
   val op1 = Wire(UInt(32.W))
   op1 := MuxLookup(decoder.io.op1Select, registers.io.readData1, Array(
     Op1Select.rs1 -> registers.io.readData1,
-    Op1Select.PC  -> 0.U  // Pour l'instant, on n'a pas le PC ici
+    Op1Select.PC  -> 0.U  
   ))
 
   // Sélection de l'opérande 2
@@ -93,10 +93,18 @@ class InstructionDecode extends MultiIOModule {
     Op2Select.imm -> immediate.asUInt
   ))
 
-  // Sorties vers EX stage
   io.op1      := op1
   io.op2      := op2
   io.aluOp    := decoder.io.ALUop
   io.rd       := io.instruction.registerRd
   io.regWrite := decoder.io.controlSignals.regWrite
+  
+  io.memRead  := decoder.io.controlSignals.memRead
+  io.memWrite := decoder.io.controlSignals.memWrite
+  io.writeData := registers.io.readData2
+  /*printf("ID: LW detected, memRead=%b, memWrite=%b\n", 
+       io.memRead, io.memWrite)
+
+  printf("ID RAW: instr=%x, opcode=%x, funct3=%x\n", 
+       io.instruction.asUInt, io.instruction.opcode, io.instruction.funct3)*/
 }

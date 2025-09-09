@@ -10,10 +10,19 @@ class Execute extends MultiIOModule {
     val aluOp      = Input(UInt(4.W))
     val rd         = Input(UInt(5.W))
     val regWriteIn = Input(Bool())
+    val memReadIn  = Input(Bool())
+    val memWriteIn = Input(Bool())
+    val writeDataIn = Input(UInt(32.W))
 
     val aluResult  = Output(UInt(32.W))
     val rdOut      = Output(UInt(5.W))
     val regWriteOut= Output(Bool())
+    val memReadOut = Output(Bool())
+    val memWriteOut= Output(Bool())
+    val writeDataOut = Output(UInt(32.W))
+
+    val jumpTarget = Output(UInt(32.W))
+    val jumpEnable = Output(Bool())
   })
 
   val alu = Module(new ALU)
@@ -24,4 +33,11 @@ class Execute extends MultiIOModule {
   io.aluResult   := alu.io.result
   io.rdOut       := io.rd
   io.regWriteOut := io.regWriteIn
+
+  io.memReadOut  := io.memReadIn
+  io.memWriteOut := io.memWriteIn
+  io.writeDataOut := io.writeDataIn
+
+  val jumpTarget = Wire(UInt(32.W))
+  jumpTarget := alu.io.result
 }

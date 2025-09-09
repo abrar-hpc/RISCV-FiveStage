@@ -22,6 +22,9 @@ class MemoryFetch() extends MultiIOModule {
       val aluResult   = Input(UInt(32.W))
       val rd          = Input(UInt(5.W))
       val regWrite    = Input(Bool())
+      val memRead     = Input(Bool())
+      val memWrite    = Input(Bool())
+      val storeData   = Input(UInt(32.W))
       
       // Outputs to WB 
       val writeData   = Output(UInt(32.W))  // Donnée à écrire dans le registre
@@ -44,14 +47,17 @@ class MemoryFetch() extends MultiIOModule {
   /**
     * Your code here.
     */
-  DMEM.io.dataIn      := 0.U
-  DMEM.io.dataAddress := 0.U
-  DMEM.io.writeEnable := false.B
+  DMEM.io.dataIn      := io.storeData
+  DMEM.io.dataAddress := io.aluResult 
+  DMEM.io.writeEnable := io.memWrite  
 
-  io.writeData   := io.aluResult 
-  io.rdOut       := io.rd       
-  io.regWriteOut := io.regWrite
-  
-  //printf("MEM Stage: ALUResult=%d, RD=%d, RegWrite=%b\n", 
-       //io.aluResult, io.rdOut, io.regWriteOut)
+  val memReadReg = RegNext(io.memRead, false.B)
+  val aluResultReg = RegNext(io.aluResult, 0.U(32.W))
+  val rdReg = RegNext(io.rd, 0.U(5.W))
+  val regWriteReg = RegNext(io.regWrite, false.B)
+
+  io.writeData := Mux(memReadReg, DMEM.io.dataOut, aluResultReg)
+  io.rdOut := rdReg
+  io.regWriteOut := regWriteReg
+  //printf("MEM: memRead=%b, ALU=%d, DMEM=%d, writeData=%d\n", io.memRead, io.aluResult, DMEM.io.dataOut, io.writeData)
 }

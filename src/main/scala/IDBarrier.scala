@@ -10,12 +10,18 @@ class IDBarrier extends MultiIOModule {
     val aluOpIn     = Input(UInt(4.W))
     val rdIn        = Input(UInt(5.W))
     val regWriteIn  = Input(Bool())
+    val memReadIn   = Input(Bool())
+    val memWriteIn  = Input(Bool())
+    val writeDataIn = Input(UInt(32.W))
 
     val op1Out      = Output(UInt(32.W))
     val op2Out      = Output(UInt(32.W))
     val aluOpOut    = Output(UInt(4.W))
     val rdOut       = Output(UInt(5.W))
     val regWriteOut = Output(Bool())
+    val memReadOut  = Output(Bool())
+    val memWriteOut = Output(Bool())
+    val writeDataOut = Output(UInt(32.W))
   })
 
   io.op1Out      := RegNext(io.op1In, 0.U(32.W))
@@ -23,4 +29,8 @@ class IDBarrier extends MultiIOModule {
   io.aluOpOut    := RegNext(io.aluOpIn, 0.U(4.W)) 
   io.rdOut       := RegNext(io.rdIn, 0.U(5.W))
   io.regWriteOut := RegNext(io.regWriteIn, false.B)
+
+  io.memReadOut  := RegNext(io.memReadIn, false.B)
+  io.memWriteOut := RegNext(io.memWriteIn, false.B)
+  io.writeDataOut := RegNext(io.writeDataIn, 0.U(32.W))
 }

@@ -68,6 +68,9 @@ class CPU extends MultiIOModule {
   IDBarrier.aluOpIn     := ID.io.aluOp
   IDBarrier.rdIn        := ID.io.rd
   IDBarrier.regWriteIn  := ID.io.regWrite
+  IDBarrier.memReadIn   := ID.io.memRead
+  IDBarrier.memWriteIn  := ID.io.memWrite
+  IDBarrier.writeDataIn := ID.io.writeData
 
   // IDEX Barrier -> EX
   EX.io.op1        := IDBarrier.op1Out
@@ -75,16 +78,25 @@ class CPU extends MultiIOModule {
   EX.io.aluOp      := IDBarrier.aluOpOut
   EX.io.rd         := IDBarrier.rdOut
   EX.io.regWriteIn := IDBarrier.regWriteOut
+  EX.io.memReadIn  := IDBarrier.memReadOut
+  EX.io.memWriteIn := IDBarrier.memWriteOut
+  EX.io.writeDataIn := IDBarrier.writeDataOut
 
   // EX -> EXMEM Barrier
   EXBarrier.aluResultIn := EX.io.aluResult
   EXBarrier.rdIn        := EX.io.rdOut
   EXBarrier.regWriteIn  := EX.io.regWriteOut
+  EXBarrier.memReadIn   := EX.io.memReadOut
+  EXBarrier.memWriteIn  := EX.io.memWriteOut
+  EXBarrier.writeDataIn := EX.io.writeDataOut
 
   // EXMEM Barrier -> MEM
   MEM.io.aluResult := EXBarrier.aluResultOut
   MEM.io.rd        := EXBarrier.rdOut
   MEM.io.regWrite  := EXBarrier.regWriteOut
+  MEM.io.memRead   := EXBarrier.memReadOut
+  MEM.io.memWrite  := EXBarrier.memWriteOut
+  MEM.io.storeData := EXBarrier.writeDataOut
 
   // MEM -> MEMWB Barrier
   MEMBarrier.writeDataIn := MEM.io.writeData
@@ -97,8 +109,8 @@ class CPU extends MultiIOModule {
   ID.io.writeBack.writeAddress := MEMBarrier.rdOut
   ID.io.writeBack.writeData    := MEMBarrier.writeDataOut
 
-  printf("EX Stage: ALUResult=%d, RD=%d, RegWrite=%b\n", 
-       EX.io.aluResult, EX.io.rdOut, EX.io.regWriteOut)
-  printf("WB Stage: WriteData=%d, WriteAddr=%d, WriteEnable=%b\n",
-       MEMBarrier.writeDataOut, MEMBarrier.rdOut, MEMBarrier.regWriteOut)
+  //printf("EX Stage: ALUResult=%d, RD=%d, RegWrite=%b\n", 
+  //     EX.io.aluResult, EX.io.rdOut, EX.io.regWriteOut)
+  //printf("WB Stage: WriteData=%d, WriteAddr=%d, WriteEnable=%b\n",
+  //     MEMBarrier.writeDataOut, MEMBarrier.rdOut, MEMBarrier.regWriteOut)
 }
