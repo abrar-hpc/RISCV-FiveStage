@@ -12,6 +12,10 @@ class EXBarrier extends MultiIOModule {
     val memReadIn    = Input(Bool())
     val memWriteIn   = Input(Bool())
     val writeDataIn  = Input(UInt(32.W))
+    val jumpIn       = Input(Bool())
+    val jumpTargetIn  = Input(UInt(32.W))
+    val returnAddrIn  = Input(UInt(32.W))
+
 
     // Outputs to MEM stage
     val aluResultOut = Output(UInt(32.W))
@@ -20,6 +24,9 @@ class EXBarrier extends MultiIOModule {
     val memReadOut   = Output(Bool())
     val memWriteOut  = Output(Bool())
     val writeDataOut  = Output(UInt(32.W))
+    val jumpOut       = Output(Bool())
+    val jumpTargetOut  = Output(UInt(32.W))
+    val returnAddrOut  = Output(UInt(32.W))
   })
 
   // Tous les signaux sont retardés d'un cycle
@@ -30,4 +37,8 @@ class EXBarrier extends MultiIOModule {
   io.memReadOut   := RegNext(io.memReadIn, false.B)
   io.memWriteOut  := RegNext(io.memWriteIn, false.B)
   io.writeDataOut := RegNext(io.writeDataIn, 0.U(32.W))
+
+  io.jumpOut   := RegNext(io.jumpIn, false.B)
+  io.jumpTargetOut := RegNext(io.jumpTargetIn, 0.U(32.W))
+  io.returnAddrOut := RegNext(io.returnAddrIn, 0.U(32.W))
 }

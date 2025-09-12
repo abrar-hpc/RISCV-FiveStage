@@ -25,11 +25,16 @@ class MemoryFetch() extends MultiIOModule {
       val memRead     = Input(Bool())
       val memWrite    = Input(Bool())
       val storeData   = Input(UInt(32.W))
+      val jump    = Input(Bool())
+      val jumpTarget   = Input(UInt(32.W))
+      val returnAddr   = Input(UInt(32.W))
       
       // Outputs to WB 
-      val writeData   = Output(UInt(32.W))  // Donnée à écrire dans le registre
+      val writeData   = Output(UInt(32.W)) 
       val rdOut       = Output(UInt(5.W))
       val regWriteOut = Output(Bool())
+      val jumpOut     = Output(Bool())
+      val jumpTargetOut       = Output(UInt(32.W))
     })
 
 
@@ -56,8 +61,23 @@ class MemoryFetch() extends MultiIOModule {
   val rdReg = RegNext(io.rd, 0.U(5.W))
   val regWriteReg = RegNext(io.regWrite, false.B)
 
-  io.writeData := Mux(memReadReg, DMEM.io.dataOut, aluResultReg)
+  val jumpReg = RegNext(io.jump, false.B)
+  val jumpTargetReg = RegNext(io.jumpTarget, 0.U(32.W))
+  val returnAddrReg = RegNext(io.returnAddr, 0.U(32.W))
+
+
+  val writeDataMux = Wire(UInt(32.W))
+  writeDataMux := MuxCase(aluResultReg, Array(
+    memReadReg -> DMEM.io.dataOut,    // LW : donnée lue en mémoire
+    jumpReg    -> returnAddrReg       // JAL : PC+4
+  ))
+
+
+  io.writeData := writeDataMux
   io.rdOut := rdReg
   io.regWriteOut := regWriteReg
+
+  io.jumpOut  := jumpReg
+  io.jumpTargetOut := jumpTargetReg
   //printf("MEM: memRead=%b, ALU=%d, DMEM=%d, writeData=%d\n", io.memRead, io.aluResult, DMEM.io.dataOut, io.writeData)
 }

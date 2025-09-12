@@ -22,7 +22,9 @@ class ALU extends MultiIOModule {
     ALUOps.SLTU -> (io.op1 < io.op2).asUInt,
     ALUOps.SLL  -> (io.op1 << io.op2(4,0)),
     ALUOps.SRL  -> (io.op1 >> io.op2(4,0)),
-    ALUOps.SRA  -> (io.op1.asSInt >> io.op2(4,0)).asUInt
+    ALUOps.SRA  -> (io.op1.asSInt >> io.op2(4,0)).asUInt,
+    ALUOps.COPY_A -> io.op1,
+    ALUOps.COPY_B -> io.op2
   )
 
   io.result := MuxLookup(io.aluOp, 0.U(32.W), ALUopMap)

@@ -73,8 +73,17 @@ class Decoder() extends Module {
     SLTIU  -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.SLTU),
     SLLI   -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.SLL),
     SRLI   -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.SRL),
-    SRAI   -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.SRA),
+    SRAI   -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.SRA),    
+    LUI    -> List(Y,        N,       N,        N,       N,    branchType.DC, Op1Select.rs1, imm,   UTYPE,        ALUOps.COPY_B),    
+    AUIPC  -> List(Y,        N,       N,        N,       N,    branchType.DC, Op1Select.PC,  imm,   UTYPE,        ALUOps.ADD),
     JAL    -> List(Y,        N,       N,        N,       Y,    branchType.jump, PC,        imm,       JTYPE,        ALUOps.ADD),
+    JALR   -> List(Y,        N,       N,        N,       Y,    branchType.jump, rs1,       imm,       ITYPE,        ALUOps.ADD),
+    BEQ    -> List(N,        N,       N,        Y,       N,    branchType.beq, rs1,       rs2,       BTYPE,        ALUOps.SUB),
+    BNE    -> List(N,        N,       N,        Y,       N,    branchType.neq, rs1,       rs2,       BTYPE,        ALUOps.SUB),
+    BLT    -> List(N,        N,       N,        Y,       N,    branchType.lt,  rs1,       rs2,       BTYPE,        ALUOps.SUB),
+    BGE    -> List(N,        N,       N,        Y,       N,    branchType.gte, rs1,       rs2,       BTYPE,        ALUOps.SUB),
+    BLTU   -> List(N,        N,       N,        Y,       N,    branchType.ltu,  rs1,       rs2,       BTYPE,        ALUOps.SUB),
+    BGEU   -> List(N,        N,       N,        Y,       N,    branchType.gteu, rs1,       rs2,       BTYPE,        ALUOps.SUB),
     )
 
 

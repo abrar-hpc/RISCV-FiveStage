@@ -19,6 +19,7 @@ class InstructionDecode extends MultiIOModule {
   val io = IO(
     new Bundle {
       val instruction = Input(new Instruction)
+      val currentPC   = Input(UInt(32.W))
       
       val op1         = Output(UInt(32.W))
       val op2         = Output(UInt(32.W))
@@ -30,6 +31,13 @@ class InstructionDecode extends MultiIOModule {
       val memWrite    = Output(Bool())
 
       val writeData   = Output(UInt(32.W))
+
+      val jump        = Output(Bool())
+      val returnAddr  = Output(UInt(32.W))
+
+      val branch      = Output(Bool())
+      val branchType  = Output(UInt(3.W))
+      val branchTarget = Output(UInt(32.W))
       
       val writeBack = Input(new Bundle {
         val writeEnable  = Bool()
@@ -74,18 +82,19 @@ class InstructionDecode extends MultiIOModule {
   val op1 = Wire(UInt(32.W))
   op1 := MuxLookup(decoder.io.op1Select, registers.io.readData1, Array(
     Op1Select.rs1 -> registers.io.readData1,
-    Op1Select.PC  -> 0.U  
+    Op1Select.PC  -> io.currentPC  
   ))
 
   // Sélection de l'opérande 2
+
   val immediate = Wire(SInt(32.W))
   immediate := MuxLookup(decoder.io.immType, 0.S, Array(
-    ImmFormat.ITYPE -> io.instruction.immediateIType,
-    ImmFormat.STYPE -> io.instruction.immediateSType,
-    ImmFormat.BTYPE -> io.instruction.immediateBType,
-    ImmFormat.UTYPE -> io.instruction.immediateUType,
-    ImmFormat.JTYPE -> io.instruction.immediateJType
-  ))
+  ImmFormat.ITYPE -> io.instruction.immediateIType,
+  ImmFormat.STYPE -> io.instruction.immediateSType,
+  ImmFormat.BTYPE -> io.instruction.immediateBType,
+  ImmFormat.UTYPE -> io.instruction.immediateUType.asSInt,
+  ImmFormat.JTYPE -> io.instruction.immediateJType
+))
 
   val op2 = Wire(UInt(32.W))
   op2 := MuxLookup(decoder.io.op2Select, registers.io.readData2, Array(
@@ -102,6 +111,13 @@ class InstructionDecode extends MultiIOModule {
   io.memRead  := decoder.io.controlSignals.memRead
   io.memWrite := decoder.io.controlSignals.memWrite
   io.writeData := registers.io.readData2
+
+  io.jump     := decoder.io.controlSignals.jump
+  io.returnAddr := io.currentPC + 4.U
+
+  io.branch   := decoder.io.controlSignals.branch
+  io.branchType := decoder.io.branchType
+  io.branchTarget := io.currentPC + immediate.asUInt
   /*printf("ID: LW detected, memRead=%b, memWrite=%b\n", 
        io.memRead, io.memWrite)
 

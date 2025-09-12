@@ -28,6 +28,9 @@ class InstructionFetch extends MultiIOModule {
 
       val jumpTarget = Input(UInt(32.W))
       val jumpEnable = Input(Bool())
+
+      val branchTarget = Input(UInt(32.W))
+      val branchTaken = Input(Bool())
     })
 
   val IMEM = Module(new IMEM)
@@ -51,6 +54,8 @@ class InstructionFetch extends MultiIOModule {
 
   when(io.jumpEnable) {
     PC := io.jumpTarget
+  }.elsewhen(io.branchTaken) {
+    PC := io.branchTarget
   }.otherwise {
     PC := PC + 4.U
   }

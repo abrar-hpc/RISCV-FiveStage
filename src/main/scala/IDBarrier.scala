@@ -13,6 +13,11 @@ class IDBarrier extends MultiIOModule {
     val memReadIn   = Input(Bool())
     val memWriteIn  = Input(Bool())
     val writeDataIn = Input(UInt(32.W))
+    val jumpIn      = Input(Bool())
+    val returnAddrIn = Input(UInt(32.W))
+    val branchIn      = Input(Bool())
+    val branchTypeIn  = Input(UInt(3.W))
+    val branchTargetIn = Input(UInt(32.W))
 
     val op1Out      = Output(UInt(32.W))
     val op2Out      = Output(UInt(32.W))
@@ -22,6 +27,11 @@ class IDBarrier extends MultiIOModule {
     val memReadOut  = Output(Bool())
     val memWriteOut = Output(Bool())
     val writeDataOut = Output(UInt(32.W))
+    val jumpOut      = Output(Bool())
+    val returnAddrOut = Output(UInt(32.W))
+    val branchOut      = Output(Bool())
+    val branchTypeOut  = Output(UInt(3.W))
+    val branchTargetOut = Output(UInt(32.W))
   })
 
   io.op1Out      := RegNext(io.op1In, 0.U(32.W))
@@ -33,4 +43,11 @@ class IDBarrier extends MultiIOModule {
   io.memReadOut  := RegNext(io.memReadIn, false.B)
   io.memWriteOut := RegNext(io.memWriteIn, false.B)
   io.writeDataOut := RegNext(io.writeDataIn, 0.U(32.W))
+
+  io.jumpOut     := RegNext(io.jumpIn, false.B)
+  io.returnAddrOut := RegNext(io.returnAddrIn, 0.U(32.W))
+
+  io.branchOut    := RegNext(io.branchIn, false.B)
+  io.branchTypeOut := RegNext(io.branchTypeIn, 0.U(3.W))
+  io.branchTargetOut := RegNext(io.branchTargetIn, 0.U(32.W))
 }

@@ -61,6 +61,7 @@ class CPU extends MultiIOModule {
 
   // IFID Barrier -> ID
   ID.io.instruction := IFBarrier.instructionOut
+  ID.io.currentPC   := IFBarrier.PCOut
 
   // ID -> IDEX Barrier
   IDBarrier.op1In       := ID.io.op1
@@ -71,6 +72,11 @@ class CPU extends MultiIOModule {
   IDBarrier.memReadIn   := ID.io.memRead
   IDBarrier.memWriteIn  := ID.io.memWrite
   IDBarrier.writeDataIn := ID.io.writeData
+  IDBarrier.jumpIn      := ID.io.jump 
+  IDBarrier.returnAddrIn:= ID.io.returnAddr
+  IDBarrier.branchIn    := ID.io.branch 
+  IDBarrier.branchTypeIn:= ID.io.branchType 
+  IDBarrier.branchTargetIn:= ID.io.branchTarget 
 
   // IDEX Barrier -> EX
   EX.io.op1        := IDBarrier.op1Out
@@ -81,6 +87,11 @@ class CPU extends MultiIOModule {
   EX.io.memReadIn  := IDBarrier.memReadOut
   EX.io.memWriteIn := IDBarrier.memWriteOut
   EX.io.writeDataIn := IDBarrier.writeDataOut
+  EX.io.jumpIn     := IDBarrier.jumpOut
+  EX.io.returnAddrIn:= IDBarrier.returnAddrOut
+  EX.io.branchIn   := IDBarrier.branchOut    
+  EX.io.branchTypeIn := IDBarrier.branchTypeOut 
+  EX.io.branchTargetIn := IDBarrier.branchTargetOut
 
   // EX -> EXMEM Barrier
   EXBarrier.aluResultIn := EX.io.aluResult
@@ -89,6 +100,9 @@ class CPU extends MultiIOModule {
   EXBarrier.memReadIn   := EX.io.memReadOut
   EXBarrier.memWriteIn  := EX.io.memWriteOut
   EXBarrier.writeDataIn := EX.io.writeDataOut
+  EXBarrier.jumpIn      := EX.io.jumpOut
+  EXBarrier.jumpTargetIn := EX.io.jumpTarget
+  EXBarrier.returnAddrIn := EX.io.returnAddrOut 
 
   // EXMEM Barrier -> MEM
   MEM.io.aluResult := EXBarrier.aluResultOut
@@ -97,6 +111,14 @@ class CPU extends MultiIOModule {
   MEM.io.memRead   := EXBarrier.memReadOut
   MEM.io.memWrite  := EXBarrier.memWriteOut
   MEM.io.storeData := EXBarrier.writeDataOut
+  MEM.io.jump       := EXBarrier.jumpOut    
+  MEM.io.jumpTarget := EXBarrier.jumpTargetOut 
+  MEM.io.returnAddr := EXBarrier.returnAddrOut 
+
+  IF.io.jumpEnable  := MEM.io.jumpOut
+  IF.io.jumpTarget  := MEM.io.jumpTargetOut
+  IF.io.branchTaken := EX.io.branchTaken
+  IF.io.branchTarget := EX.io.branchTarget
 
   // MEM -> MEMWB Barrier
   MEMBarrier.writeDataIn := MEM.io.writeData
