@@ -29,7 +29,6 @@ class EXBarrier extends MultiIOModule {
     val returnAddrOut  = Output(UInt(32.W))
   })
 
-  // Tous les signaux sont retardés d'un cycle
   io.aluResultOut := RegNext(io.aluResultIn, 0.U(32.W))
   io.rdOut        := RegNext(io.rdIn, 0.U(5.W))
   io.regWriteOut  := RegNext(io.regWriteIn, false.B)
