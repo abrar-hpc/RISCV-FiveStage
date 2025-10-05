@@ -5,6 +5,7 @@ import chisel3.experimental.MultiIOModule
 
 class IDBarrier extends MultiIOModule {
   val io = IO(new Bundle {
+    // Data inputs from ID stage
     val op1In       = Input(UInt(32.W))
     val op2In       = Input(UInt(32.W))
     val aluOpIn     = Input(UInt(4.W))
@@ -18,7 +19,16 @@ class IDBarrier extends MultiIOModule {
     val branchIn      = Input(Bool())
     val branchTypeIn  = Input(UInt(3.W))
     val branchTargetIn = Input(UInt(32.W))
+    
+    // Register source addresses for forwarding
+    val rs1In       = Input(UInt(5.W))
+    val rs2In       = Input(UInt(5.W))
+    
+    // Operand select signals to know if we actually use rs1/rs2
+    val op1SelectIn = Input(UInt(1.W))
+    val op2SelectIn = Input(UInt(1.W))
 
+    // Data outputs to EX stage
     val op1Out      = Output(UInt(32.W))
     val op2Out      = Output(UInt(32.W))
     val aluOpOut    = Output(UInt(4.W))
@@ -32,8 +42,17 @@ class IDBarrier extends MultiIOModule {
     val branchOut      = Output(Bool())
     val branchTypeOut  = Output(UInt(3.W))
     val branchTargetOut = Output(UInt(32.W))
+    
+    // Register source addresses outputs for forwarding
+    val rs1Out      = Output(UInt(5.W))
+    val rs2Out      = Output(UInt(5.W))
+    
+    // Operand select outputs
+    val op1SelectOut = Output(UInt(1.W))
+    val op2SelectOut = Output(UInt(1.W))
   })
 
+  // Pipeline registers with default values
   io.op1Out      := RegNext(io.op1In, 0.U(32.W))
   io.op2Out      := RegNext(io.op2In, 0.U(32.W))
   io.aluOpOut    := RegNext(io.aluOpIn, 0.U(4.W)) 
@@ -50,4 +69,12 @@ class IDBarrier extends MultiIOModule {
   io.branchOut    := RegNext(io.branchIn, false.B)
   io.branchTypeOut := RegNext(io.branchTypeIn, 0.U(3.W))
   io.branchTargetOut := RegNext(io.branchTargetIn, 0.U(32.W))
+  
+  // Pass register addresses for forwarding
+  io.rs1Out      := RegNext(io.rs1In, 0.U(5.W))
+  io.rs2Out      := RegNext(io.rs2In, 0.U(5.W))
+  
+  // Pass operand select signals
+  io.op1SelectOut := RegNext(io.op1SelectIn, Op1Select.rs1)
+  io.op2SelectOut := RegNext(io.op2SelectIn, Op2Select.rs2)
 }

@@ -19,18 +19,20 @@ class CPU extends MultiIOModule {
   )
 
   /**
-    You need to create the classes for these yourself
+    * Pipeline barrier registers
     */
    val IFBarrier  = Module(new IFBarrier).io
    val IDBarrier  = Module(new IDBarrier).io
    val EXBarrier  = Module(new EXBarrier).io
    val MEMBarrier = Module(new MEMBarrier).io
 
+  /**
+    * Pipeline stages
+    */
   val ID  = Module(new InstructionDecode)
   val IF  = Module(new InstructionFetch)
   val EX  = Module(new Execute)
   val MEM = Module(new MemoryFetch)
-  // val WB  = Module(new Execute) (You may not need this one?)
 
 
   /**
@@ -44,7 +46,7 @@ class CPU extends MultiIOModule {
   testHarness.testReadouts.DMEMread     := MEM.testHarness.DMEMpeek
 
   /**
-    spying stuff
+    * Spying stuff
     */
   testHarness.regUpdates := ID.testHarness.testUpdates
   testHarness.memUpdates := MEM.testHarness.testUpdates
@@ -52,18 +54,18 @@ class CPU extends MultiIOModule {
 
 
   /**
-    Pipeline connections
+    * Pipeline connections with Forwarding
     */
 
-  // IF -> IFID Barrier
+  // IF Stage -> IF/ID Barrier
   IFBarrier.PCIn := IF.io.PC
   IFBarrier.instructionIn := IF.io.instruction 
 
-  // IFID Barrier -> ID
+  // IF/ID Barrier -> ID Stage
   ID.io.instruction := IFBarrier.instructionOut
   ID.io.currentPC   := IFBarrier.PCOut
 
-  // ID -> IDEX Barrier
+  // ID Stage -> ID/EX Barrier
   IDBarrier.op1In       := ID.io.op1
   IDBarrier.op2In       := ID.io.op2
   IDBarrier.aluOpIn     := ID.io.aluOp
@@ -77,8 +79,16 @@ class CPU extends MultiIOModule {
   IDBarrier.branchIn    := ID.io.branch 
   IDBarrier.branchTypeIn:= ID.io.branchType 
   IDBarrier.branchTargetIn:= ID.io.branchTarget 
+  
+  // Pass register addresses for forwarding
+  IDBarrier.rs1In       := ID.io.rs1
+  IDBarrier.rs2In       := ID.io.rs2
+  
+  // Pass operand select signals
+  IDBarrier.op1SelectIn := ID.io.op1Select
+  IDBarrier.op2SelectIn := ID.io.op2Select
 
-  // IDEX Barrier -> EX
+  // ID/EX Barrier -> EX Stage
   EX.io.op1        := IDBarrier.op1Out
   EX.io.op2        := IDBarrier.op2Out
   EX.io.aluOp      := IDBarrier.aluOpOut
@@ -92,8 +102,25 @@ class CPU extends MultiIOModule {
   EX.io.branchIn   := IDBarrier.branchOut    
   EX.io.branchTypeIn := IDBarrier.branchTypeOut 
   EX.io.branchTargetIn := IDBarrier.branchTargetOut
+  
+  // Pass register addresses for forwarding
+  EX.io.rs1        := IDBarrier.rs1Out
+  EX.io.rs2        := IDBarrier.rs2Out
+  
+  // Forwarding connections from MEM stage to EX stage
+  EX.io.rd_MEM     := EXBarrier.rdOut
+  EX.io.regWrite_MEM := EXBarrier.regWriteOut
+  EX.io.aluResult_MEM := EXBarrier.aluResultOut
+  
+  // Forwarding connections from WB stage to EX stage  
+  EX.io.rd_WB      := MEMBarrier.rdOut
+  EX.io.regWrite_WB := MEMBarrier.regWriteOut
+  EX.io.writeData_WB := MEMBarrier.writeDataOut
 
-  // EX -> EXMEM Barrier
+  EX.io.op1Select := IDBarrier.op1SelectOut
+  EX.io.op2Select := IDBarrier.op2SelectOut
+
+  // EX Stage -> EX/MEM Barrier
   EXBarrier.aluResultIn := EX.io.aluResult
   EXBarrier.rdIn        := EX.io.rdOut
   EXBarrier.regWriteIn  := EX.io.regWriteOut
@@ -104,7 +131,7 @@ class CPU extends MultiIOModule {
   EXBarrier.jumpTargetIn := EX.io.jumpTarget
   EXBarrier.returnAddrIn := EX.io.returnAddrOut 
 
-  // EXMEM Barrier -> MEM
+  // EX/MEM Barrier -> MEM Stage
   MEM.io.aluResult := EXBarrier.aluResultOut
   MEM.io.rd        := EXBarrier.rdOut
   MEM.io.regWrite  := EXBarrier.regWriteOut
@@ -115,24 +142,19 @@ class CPU extends MultiIOModule {
   MEM.io.jumpTarget := EXBarrier.jumpTargetOut 
   MEM.io.returnAddr := EXBarrier.returnAddrOut 
 
+  // Control flow: branches resolved in EX, jumps resolved in MEM
   IF.io.jumpEnable  := MEM.io.jumpOut
   IF.io.jumpTarget  := MEM.io.jumpTargetOut
   IF.io.branchTaken := EX.io.branchTaken
   IF.io.branchTarget := EX.io.branchTarget
 
-  // MEM -> MEMWB Barrier
+  // MEM Stage -> MEM/WB Barrier
   MEMBarrier.writeDataIn := MEM.io.writeData
   MEMBarrier.rdIn        := MEM.io.rdOut
   MEMBarrier.regWriteIn  := MEM.io.regWriteOut
 
-  // Write Back (MEMWB Barrier -> Registers via ID)
-  // Utilisation des nouveaux ports IO de ID
+  // Write Back: MEM/WB Barrier -> Registers (via ID stage)
   ID.io.writeBack.writeEnable  := MEMBarrier.regWriteOut
   ID.io.writeBack.writeAddress := MEMBarrier.rdOut
   ID.io.writeBack.writeData    := MEMBarrier.writeDataOut
-
-  //printf("EX Stage: ALUResult=%d, RD=%d, RegWrite=%b\n", 
-  //     EX.io.aluResult, EX.io.rdOut, EX.io.regWriteOut)
-  //printf("WB Stage: WriteData=%d, WriteAddr=%d, WriteEnable=%b\n",
-  //     MEMBarrier.writeDataOut, MEMBarrier.rdOut, MEMBarrier.regWriteOut)
 }
