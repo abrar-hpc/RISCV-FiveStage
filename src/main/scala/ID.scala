@@ -107,4 +107,6 @@ class InstructionDecode extends MultiIOModule {
   
   io.op1Select := decoder.io.op1Select
   io.op2Select := decoder.io.op2Select
+
+
 }

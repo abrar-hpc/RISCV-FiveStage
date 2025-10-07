@@ -131,9 +131,4 @@ class Execute extends MultiIOModule {
   io.branchTaken := branchTaken
   io.branchTarget := io.branchTargetIn
 
-
-  printf("EX: rs1=%d rs2=%d op1Sel=%d op2Sel=%d \n",
-       io.rs1, io.rs2, io.op1Select, io.op2Select)
-printf("EX: op1=%d op2=%d fwd1=%d fwd2=%d result=%d\n",
-       io.op1, io.op2, forwarder.io.forwardedOp1, forwarder.io.forwardedOp2, alu.io.result)
 }

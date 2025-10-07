@@ -30,6 +30,8 @@ class InstructionFetch extends MultiIOModule {
 
       val branchTarget = Input(UInt(32.W))  // Target address for branches
       val branchTaken = Input(Bool())       // Signal from EX stage for taken branches
+
+      val stall = Input(Bool())
     })
 
   val IMEM = Module(new IMEM)
@@ -50,12 +52,14 @@ class InstructionFetch extends MultiIOModule {
   IMEM.io.instructionAddress := PC
 
   // PC update logic with priority: jumps > branches > sequential
-  when(io.jumpEnable) {
-    PC := io.jumpTarget
-  }.elsewhen(io.branchTaken) {
-    PC := io.branchTarget
-  }.otherwise {
-    PC := PC + 4.U  // Normal sequential execution (4 bytes per instruction)
+  when(!io.stall) {
+    when(io.jumpEnable) {
+      PC := io.jumpTarget
+    }.elsewhen(io.branchTaken) {
+      PC := io.branchTarget
+    }.otherwise {
+      PC := PC + 4.U  // Normal sequential execution (4 bytes per instruction)
+    }
   }
 
   val instruction = Wire(new Instruction)

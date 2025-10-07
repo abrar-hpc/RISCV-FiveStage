@@ -76,5 +76,4 @@ class MemoryFetch() extends MultiIOModule {
   io.jumpOut  := jumpReg
   io.jumpTargetOut := jumpTargetReg
   
-  //printf("MEM: memRead=%b, ALU=%d, DMEM=%d, writeData=%d\n", io.memRead, io.aluResult, DMEM.io.dataOut, io.writeData)
 }

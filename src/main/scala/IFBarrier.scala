@@ -18,6 +18,8 @@ class IFBarrier extends MultiIOModule {
       // Input signals
       val PCIn = Input(UInt(32.W))
       val instructionIn = Input(new Instruction)
+
+      val stall = Input(Bool())
       
       // Output signals
       val PCOut = Output(UInt(32.W))
@@ -29,10 +31,16 @@ class IFBarrier extends MultiIOModule {
   val PCReg = RegInit(0.U(32.W))
   
   // PC is delayed by one cycle through the register
-  PCReg := io.PCIn
+  when(!io.stall) {
+    PCReg := io.PCIn
+  }
   io.PCOut := PCReg
   
   // Instruction passes directly without delay
-  io.instructionOut := io.instructionIn
+  val instrReg = RegInit(Instruction.NOP)
+when(!io.stall) {
+  instrReg := io.instructionIn
+}
+io.instructionOut := instrReg
 
 }

@@ -17,7 +17,7 @@ class MEMBarrier extends MultiIOModule {
   })
 
   // Tous les signaux sont retardés d'un cycle pour le stage WB
-  io.writeDataOut := RegNext(io.writeDataIn, 0.U(32.W))
-  io.rdOut        := RegNext(io.rdIn, 0.U(5.W))
-  io.regWriteOut  := RegNext(io.regWriteIn, false.B)
+io.writeDataOut := io.writeDataIn
+io.rdOut        := io.rdIn
+io.regWriteOut  := io.regWriteIn
 }

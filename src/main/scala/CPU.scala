@@ -33,7 +33,9 @@ class CPU extends MultiIOModule {
   val IF  = Module(new InstructionFetch)
   val EX  = Module(new Execute)
   val MEM = Module(new MemoryFetch)
-
+  val hazardUnit = Module(new HazardDetectionUnit)
+val cycleCounter = RegInit(0.U(32.W))
+cycleCounter := cycleCounter + 1.U
 
   /**
     * Setup. You should not change this code
@@ -53,9 +55,22 @@ class CPU extends MultiIOModule {
   testHarness.currentPC  := IF.testHarness.PC
 
 
+  // Connect hazard detector - it looks at ID and EX stages
+  hazardUnit.io.rs1_ID := ID.io.rs1
+  hazardUnit.io.rs2_ID := ID.io.rs2
+  hazardUnit.io.op1Select_ID := ID.io.op1Select
+  hazardUnit.io.op2Select_ID := ID.io.op2Select
+
+  hazardUnit.io.rd_EX := IDBarrier.rdOut
+  hazardUnit.io.memRead_EX := IDBarrier.memReadOut
+
   /**
     * Pipeline connections with Forwarding
     */
+
+   // Connect stall signals
+  IF.io.stall := hazardUnit.io.stall
+  IFBarrier.stall := hazardUnit.io.stall
 
   // IF Stage -> IF/ID Barrier
   IFBarrier.PCIn := IF.io.PC
@@ -65,28 +80,51 @@ class CPU extends MultiIOModule {
   ID.io.instruction := IFBarrier.instructionOut
   ID.io.currentPC   := IFBarrier.PCOut
 
-  // ID Stage -> ID/EX Barrier
-  IDBarrier.op1In       := ID.io.op1
-  IDBarrier.op2In       := ID.io.op2
-  IDBarrier.aluOpIn     := ID.io.aluOp
-  IDBarrier.rdIn        := ID.io.rd
-  IDBarrier.regWriteIn  := ID.io.regWrite
-  IDBarrier.memReadIn   := ID.io.memRead
-  IDBarrier.memWriteIn  := ID.io.memWrite
-  IDBarrier.writeDataIn := ID.io.writeData
-  IDBarrier.jumpIn      := ID.io.jump 
-  IDBarrier.returnAddrIn:= ID.io.returnAddr
-  IDBarrier.branchIn    := ID.io.branch 
-  IDBarrier.branchTypeIn:= ID.io.branchType 
-  IDBarrier.branchTargetIn:= ID.io.branchTarget 
-  
-  // Pass register addresses for forwarding
-  IDBarrier.rs1In       := ID.io.rs1
-  IDBarrier.rs2In       := ID.io.rs2
-  
-  // Pass operand select signals
-  IDBarrier.op1SelectIn := ID.io.op1Select
-  IDBarrier.op2SelectIn := ID.io.op2Select
+
+
+  // ID Stage -> ID/EX barrier
+  // When stalling, insert NOP into ID/EX barrier
+  when(hazardUnit.io.stall) {
+    IDBarrier.op1In := 0.U
+    IDBarrier.op2In := 0.U
+    IDBarrier.aluOpIn := ALUOps.ADD
+    IDBarrier.rdIn := 0.U
+    IDBarrier.regWriteIn := false.B
+    IDBarrier.memReadIn := false.B
+    IDBarrier.memWriteIn := false.B
+    IDBarrier.writeDataIn := 0.U
+    IDBarrier.jumpIn := false.B
+    IDBarrier.returnAddrIn := 0.U
+    IDBarrier.branchIn := false.B
+    IDBarrier.branchTypeIn := 0.U
+    IDBarrier.branchTargetIn := 0.U
+    IDBarrier.rs1In := 0.U
+    IDBarrier.rs2In := 0.U
+    IDBarrier.op1SelectIn := Op1Select.rs1
+    IDBarrier.op2SelectIn := Op2Select.rs2
+  }.otherwise {
+    IDBarrier.op1In       := ID.io.op1
+    IDBarrier.op2In       := ID.io.op2
+    IDBarrier.aluOpIn     := ID.io.aluOp
+    IDBarrier.rdIn        := ID.io.rd
+    IDBarrier.regWriteIn  := ID.io.regWrite
+    IDBarrier.memReadIn   := ID.io.memRead
+    IDBarrier.memWriteIn  := ID.io.memWrite
+    IDBarrier.writeDataIn := ID.io.writeData
+    IDBarrier.jumpIn      := ID.io.jump 
+    IDBarrier.returnAddrIn:= ID.io.returnAddr
+    IDBarrier.branchIn    := ID.io.branch 
+    IDBarrier.branchTypeIn:= ID.io.branchType 
+    IDBarrier.branchTargetIn:= ID.io.branchTarget 
+    
+    // Pass register addresses for forwarding
+    IDBarrier.rs1In       := ID.io.rs1
+    IDBarrier.rs2In       := ID.io.rs2
+    
+    // Pass operand select signals
+    IDBarrier.op1SelectIn := ID.io.op1Select
+    IDBarrier.op2SelectIn := ID.io.op2Select
+  }
 
   // ID/EX Barrier -> EX Stage
   EX.io.op1        := IDBarrier.op1Out
@@ -153,8 +191,24 @@ class CPU extends MultiIOModule {
   MEMBarrier.rdIn        := MEM.io.rdOut
   MEMBarrier.regWriteIn  := MEM.io.regWriteOut
 
+
   // Write Back: MEM/WB Barrier -> Registers (via ID stage)
   ID.io.writeBack.writeEnable  := MEMBarrier.regWriteOut
   ID.io.writeBack.writeAddress := MEMBarrier.rdOut
   ID.io.writeBack.writeData    := MEMBarrier.writeDataOut
+
+
+  // Add this at the very end of CPU.scala, just before the closing brace
+
+// Debug prints - print every cycle
+/*  printf("=== CYCLE %d ===\n", cycleCounter)
+  printf("IF: PC=%x\n", IF.testHarness.PC)
+  printf("IFBarrier: PCOut=%x instrOut=%x\n", IFBarrier.PCOut, IFBarrier.instructionOut.asUInt)
+  printf("ID: PC=%x instr=%x\n", ID.io.currentPC, ID.io.instruction.asUInt)
+  printf("IDBarrier: rdOut=%d\n", IDBarrier.rdOut)
+  printf("EXBarrier: rdOut=%d regWriteOut=%b\n", EXBarrier.rdOut, EXBarrier.regWriteOut)
+  printf("MEMBarrier: rdOut=%d regWriteOut=%b writeDataOut=%x\n", 
+         MEMBarrier.rdOut, MEMBarrier.regWriteOut, MEMBarrier.writeDataOut)
+  printf("\n")*/
+
 }
