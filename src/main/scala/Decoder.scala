@@ -47,43 +47,53 @@ class Decoder() extends Module {
   val opcodeMap: Array[(BitPat, List[UInt])] = Array(
 
     // signal      regWrite, memRead, memWrite, branch,  jump, branchType,    Op1Select, Op2Select, ImmSelect,    ALUOp
+
+    // Memory operations 
     LW     -> List(Y,        Y,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.ADD),
 
     SW     -> List(N,        N,       Y,        N,       N,    branchType.DC, rs1,       imm,       STYPE,        ALUOps.ADD),
 
+    // Normal operations
     ADD    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       rs2,       ImmFormat.DC, ALUOps.ADD),
     SUB    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       rs2,       ImmFormat.DC, ALUOps.SUB),
-
-    /**
-      TODO: Fill in the blanks
-      */
     AND    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       rs2,       ImmFormat.DC, ALUOps.AND),
     OR     -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       rs2,       ImmFormat.DC, ALUOps.OR),
     XOR    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       rs2,       ImmFormat.DC, ALUOps.XOR),
     SLT    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       rs2,       ImmFormat.DC, ALUOps.SLT),
     SLTU   -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       rs2,       ImmFormat.DC, ALUOps.SLTU),
-    SLL    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       rs2,       ImmFormat.DC, ALUOps.SLL),
-    SRL    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       rs2,       ImmFormat.DC, ALUOps.SRL),
     SRA    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       rs2,       ImmFormat.DC, ALUOps.SRA),
+    SRL    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       rs2,       ImmFormat.DC, ALUOps.SRL),
+    SLL    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       rs2,       ImmFormat.DC, ALUOps.SLL),
+
+    // Immediate operations
     ADDI   -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.ADD),
     ANDI   -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.AND),
     ORI    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.OR),
     XORI   -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.XOR),
     SLTI   -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.SLT),
     SLTIU  -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.SLTU),
-    SLLI   -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.SLL),
+    SRAI   -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.SRA),
     SRLI   -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.SRL),
-    SRAI   -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.SRA),    
-    LUI    -> List(Y,        N,       N,        N,       N,    branchType.DC, Op1Select.rs1, imm,   UTYPE,        ALUOps.COPY_B),    
-    AUIPC  -> List(Y,        N,       N,        N,       N,    branchType.DC, Op1Select.PC,  imm,   UTYPE,        ALUOps.ADD),
-    JAL    -> List(Y,        N,       N,        N,       Y,    branchType.jump, PC,        imm,       JTYPE,        ALUOps.ADD),
-    JALR   -> List(Y,        N,       N,        N,       Y,    branchType.jump, rs1,       imm,       ITYPE,        ALUOps.ADD),
-    BEQ    -> List(N,        N,       N,        Y,       N,    branchType.beq, rs1,       rs2,       BTYPE,        ALUOps.SUB),
-    BNE    -> List(N,        N,       N,        Y,       N,    branchType.neq, rs1,       rs2,       BTYPE,        ALUOps.SUB),
-    BLT    -> List(N,        N,       N,        Y,       N,    branchType.lt,  rs1,       rs2,       BTYPE,        ALUOps.SUB),
-    BGE    -> List(N,        N,       N,        Y,       N,    branchType.gte, rs1,       rs2,       BTYPE,        ALUOps.SUB),
-    BLTU   -> List(N,        N,       N,        Y,       N,    branchType.ltu,  rs1,       rs2,       BTYPE,        ALUOps.SUB),
-    BGEU   -> List(N,        N,       N,        Y,       N,    branchType.gteu, rs1,       rs2,       BTYPE,        ALUOps.SUB),
+    SLLI   -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.SLL),
+
+    LUI    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       UTYPE,        ALUOps.DC),
+    AUIPC  -> List(Y,        N,       N,        N,       N,    branchType.DC, PC,        imm,       UTYPE,        ALUOps.ADD),
+
+    // Unconditionnal jump
+    JAL    -> List(Y,        N,       N,        N,       Y,    branchType.DC, PC,        imm,       JTYPE,        ALUOps.ADD),
+    JALR   -> List(Y,        N,       N,        N,       Y,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.ADD),
+
+    // Conditionnal branch
+    BEQ    -> List(N,        N,       N,        Y,       N,    beq,           rs1,       rs2,       BTYPE,        ALUOps.SUB),
+    BNE    -> List(N,        N,       N,        Y,       N,    neq,           rs1,       rs2,       BTYPE,        ALUOps.SUB),
+    BLT    -> List(N,        N,       N,        Y,       N,    lt,            rs1,       rs2,       BTYPE,        ALUOps.SLT),
+    BGE    -> List(N,        N,       N,        Y,       N,    gte,           rs1,       rs2,       BTYPE,        ALUOps.SLT),
+    BLTU   -> List(N,        N,       N,        Y,       N,    ltu,           rs1,       rs2,       BTYPE,        ALUOps.SLTU),
+    BGEU   -> List(N,        N,       N,        Y,       N,    gteu,          rs1,       rs2,       BTYPE,        ALUOps.SLTU),
+
+    /**
+      TODO: Fill in the blanks
+      */
     )
 
 
@@ -105,8 +115,4 @@ class Decoder() extends Module {
   io.op2Select  := decodedControlSignals(7)
   io.immType    := decodedControlSignals(8)
   io.ALUop      := decodedControlSignals(9)
-
-
-  //printf("DECODER: Instr=%x, memRead=%b, regWrite=%b\n", 
-  //     io.instruction.asUInt, decodedControlSignals(1), decodedControlSignals(0))
 }

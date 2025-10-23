@@ -19,23 +19,19 @@ class CPU extends MultiIOModule {
   )
 
   /**
-    * Pipeline barrier registers
+    You need to create the classes for these yourself
     */
-   val IFBarrier  = Module(new IFBarrier).io
-   val IDBarrier  = Module(new IDBarrier).io
-   val EXBarrier  = Module(new EXBarrier).io
-   val MEMBarrier = Module(new MEMBarrier).io
+  val IFBarrier  = Module(new IFBarrier).io
+  val IDBarrier  = Module(new IDBarrier).io
+  val EXBarrier  = Module(new EXBarrier).io
+  val MEMBarrier = Module(new MEMBarrier).io
 
-  /**
-    * Pipeline stages
-    */
   val ID  = Module(new InstructionDecode)
   val IF  = Module(new InstructionFetch)
   val EX  = Module(new Execute)
   val MEM = Module(new MemoryFetch)
-  val hazardUnit = Module(new HazardDetectionUnit)
-val cycleCounter = RegInit(0.U(32.W))
-cycleCounter := cycleCounter + 1.U
+  // val WB  = Module(new Execute) (You may not need this one?)
+
 
   /**
     * Setup. You should not change this code
@@ -48,167 +44,90 @@ cycleCounter := cycleCounter + 1.U
   testHarness.testReadouts.DMEMread     := MEM.testHarness.DMEMpeek
 
   /**
-    * Spying stuff
+    spying stuff
     */
   testHarness.regUpdates := ID.testHarness.testUpdates
   testHarness.memUpdates := MEM.testHarness.testUpdates
   testHarness.currentPC  := IF.testHarness.PC
 
 
-  // Connect hazard detector - it looks at ID and EX stages
-  hazardUnit.io.rs1_ID := ID.io.rs1
-  hazardUnit.io.rs2_ID := ID.io.rs2
-  hazardUnit.io.op1Select_ID := ID.io.op1Select
-  hazardUnit.io.op2Select_ID := ID.io.op2Select
-
-  hazardUnit.io.rd_EX := IDBarrier.rdOut
-  hazardUnit.io.memRead_EX := IDBarrier.memReadOut
-
   /**
-    * Pipeline connections with Forwarding
+    TODO: Your code here
     */
 
-   // Connect stall signals
-  IF.io.stall := hazardUnit.io.stall
-  IFBarrier.stall := hazardUnit.io.stall
+  IFBarrier.PC_in := IF.io.PC
+  IFBarrier.instruction_in := IF.io.instruction
+  IFBarrier.stall := EX.io.stall
+  IFBarrier.jumpOrBranch := EXBarrier.jumpORbranch_out
 
-  // IF Stage -> IF/ID Barrier
-  IFBarrier.PCIn := IF.io.PC
-  IFBarrier.instructionIn := IF.io.instruction 
+  ID.io.PC          := IFBarrier.PC_out
+  ID.io.instruction := IFBarrier.instruction_out
 
-  // IF/ID Barrier -> ID Stage
-  ID.io.instruction := IFBarrier.instructionOut
-  ID.io.currentPC   := IFBarrier.PCOut
+  IDBarrier.PC_in         := IFBarrier.PC_out
+  IDBarrier.imm_in        := ID.io.imm
+  IDBarrier.jump_in       := ID.io.jump
+  IDBarrier.branch_in     := ID.io.branch
+  IDBarrier.branchtype_in := ID.io.branchtype
+  IDBarrier.op1Select_in  := ID.io.op1Select
+  IDBarrier.op2Select_in  := ID.io.op2Select
+  IDBarrier.readData1_in  := ID.io.readData1
+  IDBarrier.readData2_in  := ID.io.readData2
+  IDBarrier.ALUop_in      := ID.io.ALUop
+  IDBarrier.memWrite_in   := ID.io.memWrite
+  IDBarrier.memRead_in    := ID.io.memRead
+  IDBarrier.rs1_in        := ID.io.rs1
+  IDBarrier.rs2_in        := ID.io.rs2
+  IDBarrier.regWrite_in   := ID.io.regWrite_out
+  IDBarrier.registerRd_in := ID.io.registerRd_out
+  IDBarrier.stall := EX.io.stall
+  IDBarrier.jumpOrBranch := EXBarrier.jumpORbranch_out
 
+  EX.io.PC          := IDBarrier.PC_out
+  EX.io.imm         := IDBarrier.imm_out
+  EX.io.jump        := IDBarrier.jump_out
+  EX.io.branch      := IDBarrier.branch_out
+  EX.io.branchtype  := IDBarrier.branchtype_out
+  EX.io.op1Select   := IDBarrier.op1Select_out
+  EX.io.op2Select   := IDBarrier.op2Select_out
+  EX.io.readData1   := IDBarrier.readData1_out
+  EX.io.readData2   := IDBarrier.readData2_out
+  EX.io.rs1         := IDBarrier.rs1_out
+  EX.io.rs2         := IDBarrier.rs2_out
+  EX.io.ALUop       := IDBarrier.ALUop_out
+  EX.io.memWrite    := IDBarrier.memWrite_out
 
+  EX.io.maybeStall  := MEM.io.maybeStall
 
-  // ID Stage -> ID/EX barrier
-  // When stalling, insert NOP into ID/EX barrier
-  when(hazardUnit.io.stall) {
-    IDBarrier.op1In := 0.U
-    IDBarrier.op2In := 0.U
-    IDBarrier.aluOpIn := ALUOps.ADD
-    IDBarrier.rdIn := 0.U
-    IDBarrier.regWriteIn := false.B
-    IDBarrier.memReadIn := false.B
-    IDBarrier.memWriteIn := false.B
-    IDBarrier.writeDataIn := 0.U
-    IDBarrier.jumpIn := false.B
-    IDBarrier.returnAddrIn := 0.U
-    IDBarrier.branchIn := false.B
-    IDBarrier.branchTypeIn := 0.U
-    IDBarrier.branchTargetIn := 0.U
-    IDBarrier.rs1In := 0.U
-    IDBarrier.rs2In := 0.U
-    IDBarrier.op1SelectIn := Op1Select.rs1
-    IDBarrier.op2SelectIn := Op2Select.rs2
-  }.otherwise {
-    IDBarrier.op1In       := ID.io.op1
-    IDBarrier.op2In       := ID.io.op2
-    IDBarrier.aluOpIn     := ID.io.aluOp
-    IDBarrier.rdIn        := ID.io.rd
-    IDBarrier.regWriteIn  := ID.io.regWrite
-    IDBarrier.memReadIn   := ID.io.memRead
-    IDBarrier.memWriteIn  := ID.io.memWrite
-    IDBarrier.writeDataIn := ID.io.writeData
-    IDBarrier.jumpIn      := ID.io.jump 
-    IDBarrier.returnAddrIn:= ID.io.returnAddr
-    IDBarrier.branchIn    := ID.io.branch 
-    IDBarrier.branchTypeIn:= ID.io.branchType 
-    IDBarrier.branchTargetIn:= ID.io.branchTarget 
-    
-    // Pass register addresses for forwarding
-    IDBarrier.rs1In       := ID.io.rs1
-    IDBarrier.rs2In       := ID.io.rs2
-    
-    // Pass operand select signals
-    IDBarrier.op1SelectIn := ID.io.op1Select
-    IDBarrier.op2SelectIn := ID.io.op2Select
-  }
+  EXBarrier.aluResult_in    := EX.io.aluResult
+  EXBarrier.PC_new_in       := EX.io.PC_new
+  EXBarrier.jumpORbranch_in := EX.io.jumpORbranch
+  EXBarrier.memWrite_in     := IDBarrier.memWrite_out
+  EXBarrier.memRead_in      := IDBarrier.memRead_out
+  EXBarrier.readData2_in    := EX.io.memWriteData
+  EXBarrier.regWrite_in     := IDBarrier.regWrite_out
+  EXBarrier.registerRd_in   := IDBarrier.registerRd_out
+  EXBarrier.stall := EX.io.stall
 
-  // ID/EX Barrier -> EX Stage
-  EX.io.op1        := IDBarrier.op1Out
-  EX.io.op2        := IDBarrier.op2Out
-  EX.io.aluOp      := IDBarrier.aluOpOut
-  EX.io.rd         := IDBarrier.rdOut
-  EX.io.regWriteIn := IDBarrier.regWriteOut
-  EX.io.memReadIn  := IDBarrier.memReadOut
-  EX.io.memWriteIn := IDBarrier.memWriteOut
-  EX.io.writeDataIn := IDBarrier.writeDataOut
-  EX.io.jumpIn     := IDBarrier.jumpOut
-  EX.io.returnAddrIn:= IDBarrier.returnAddrOut
-  EX.io.branchIn   := IDBarrier.branchOut    
-  EX.io.branchTypeIn := IDBarrier.branchTypeOut 
-  EX.io.branchTargetIn := IDBarrier.branchTargetOut
-  
-  // Pass register addresses for forwarding
-  EX.io.rs1        := IDBarrier.rs1Out
-  EX.io.rs2        := IDBarrier.rs2Out
-  
-  // Forwarding connections from MEM stage to EX stage
-  EX.io.rd_MEM     := EXBarrier.rdOut
-  EX.io.regWrite_MEM := EXBarrier.regWriteOut
-  EX.io.aluResult_MEM := EXBarrier.aluResultOut
-  
-  // Forwarding connections from WB stage to EX stage  
-  EX.io.rd_WB      := MEMBarrier.rdOut
-  EX.io.regWrite_WB := MEMBarrier.regWriteOut
-  EX.io.writeData_WB := MEMBarrier.writeDataOut
+  IF.io.jumpORbranch  := EXBarrier.jumpORbranch_out
+  IF.io.PC_new        := EXBarrier.PC_new_out
+  IF.io.stall         := EX.io.stall
 
-  EX.io.op1Select := IDBarrier.op1SelectOut
-  EX.io.op2Select := IDBarrier.op2SelectOut
+  EX.io.rdMEM  := EXBarrier.registerRd_out
+  EX.io.valMEM := EXBarrier.aluResult_out
+  EX.io.rdWB   := MEMBarrier.registerRd_out
+  EX.io.valWB  := MEMBarrier.memOut_out
 
-  // EX Stage -> EX/MEM Barrier
-  EXBarrier.aluResultIn := EX.io.aluResult
-  EXBarrier.rdIn        := EX.io.rdOut
-  EXBarrier.regWriteIn  := EX.io.regWriteOut
-  EXBarrier.memReadIn   := EX.io.memReadOut
-  EXBarrier.memWriteIn  := EX.io.memWriteOut
-  EXBarrier.writeDataIn := EX.io.writeDataOut
-  EXBarrier.jumpIn      := EX.io.jumpOut
-  EXBarrier.jumpTargetIn := EX.io.jumpTarget
-  EXBarrier.returnAddrIn := EX.io.returnAddrOut 
-
-  // EX/MEM Barrier -> MEM Stage
-  MEM.io.aluResult := EXBarrier.aluResultOut
-  MEM.io.rd        := EXBarrier.rdOut
-  MEM.io.regWrite  := EXBarrier.regWriteOut
-  MEM.io.memRead   := EXBarrier.memReadOut
-  MEM.io.memWrite  := EXBarrier.memWriteOut
-  MEM.io.storeData := EXBarrier.writeDataOut
-  MEM.io.jump       := EXBarrier.jumpOut    
-  MEM.io.jumpTarget := EXBarrier.jumpTargetOut 
-  MEM.io.returnAddr := EXBarrier.returnAddrOut 
-
-  // Control flow: branches resolved in EX, jumps resolved in MEM
-  IF.io.jumpEnable  := MEM.io.jumpOut
-  IF.io.jumpTarget  := MEM.io.jumpTargetOut
-  IF.io.branchTaken := EX.io.branchTaken
-  IF.io.branchTarget := EX.io.branchTarget
-
-  // MEM Stage -> MEM/WB Barrier
-  MEMBarrier.writeDataIn := MEM.io.writeData
-  MEMBarrier.rdIn        := MEM.io.rdOut
-  MEMBarrier.regWriteIn  := MEM.io.regWriteOut
+  MEM.io.memWrite  := EXBarrier.memWrite_out
+  MEM.io.memRead   := EXBarrier.memRead_out
+  MEM.io.readData2       := EXBarrier.readData2_out
+  MEM.io.aluResult := EXBarrier.aluResult_out
 
 
-  // Write Back: MEM/WB Barrier -> Registers (via ID stage)
-  ID.io.writeBack.writeEnable  := MEMBarrier.regWriteOut
-  ID.io.writeBack.writeAddress := MEMBarrier.rdOut
-  ID.io.writeBack.writeData    := MEMBarrier.writeDataOut
+  MEMBarrier.memOut_in := MEM.io.memOut
+  MEMBarrier.regWrite_in := EXBarrier.regWrite_out
+  MEMBarrier.registerRd_in := EXBarrier.registerRd_out
 
-
-  // Add this at the very end of CPU.scala, just before the closing brace
-
-// Debug prints - print every cycle
-/*  printf("=== CYCLE %d ===\n", cycleCounter)
-  printf("IF: PC=%x\n", IF.testHarness.PC)
-  printf("IFBarrier: PCOut=%x instrOut=%x\n", IFBarrier.PCOut, IFBarrier.instructionOut.asUInt)
-  printf("ID: PC=%x instr=%x\n", ID.io.currentPC, ID.io.instruction.asUInt)
-  printf("IDBarrier: rdOut=%d\n", IDBarrier.rdOut)
-  printf("EXBarrier: rdOut=%d regWriteOut=%b\n", EXBarrier.rdOut, EXBarrier.regWriteOut)
-  printf("MEMBarrier: rdOut=%d regWriteOut=%b writeDataOut=%x\n", 
-         MEMBarrier.rdOut, MEMBarrier.regWriteOut, MEMBarrier.writeDataOut)
-  printf("\n")*/
-
+  ID.io.writeData := MEMBarrier.memOut_out
+  ID.io.regWrite_in := MEMBarrier.regWrite_out
+  ID.io.registerRd_in := MEMBarrier.registerRd_out
 }

@@ -1,46 +1,29 @@
 package FiveStage
-
 import chisel3._
 import chisel3.experimental.MultiIOModule
 
-/**
- * Barrier between IF (Instruction Fetch) and ID (Instruction Decode) stages
- * 
- * This barrier:
- * - Delays PC by one cycle using a register
- * - Passes instruction directly without delay
- *   (since instruction memory already takes one cycle)
- */
 class IFBarrier extends MultiIOModule {
-
   val io = IO(
     new Bundle {
-      // Input signals
-      val PCIn = Input(UInt(32.W))
-      val instructionIn = Input(new Instruction)
+      val PC_in = Input(UInt())
+      val PC_out = Output(UInt())
+
+      val instruction_in = Input(new Instruction)
+      val instruction_out = Output(new Instruction)
 
       val stall = Input(Bool())
-      
-      // Output signals
-      val PCOut = Output(UInt(32.W))
-      val instructionOut = Output(new Instruction)
-    }
-  )
+      val jumpOrBranch = Input(Bool())
+    })
 
-  // Register to delay PC by one cycle
-  val PCReg = RegInit(0.U(32.W))
-  
-  // PC is delayed by one cycle through the register
-  when(!io.stall) {
-    PCReg := io.PCIn
-  }
-  io.PCOut := PCReg
-  
-  // Instruction passes directly without delay
-  val instrReg = RegInit(Instruction.NOP)
-when(!io.stall) {
-  instrReg := io.instructionIn
-}
-io.instructionOut := instrReg
+  val internal_PC   = RegInit(0.U(32.W))
+  internal_PC   := Mux(io.jumpOrBranch, 0.U, Mux(io.stall, internal_PC, io.PC_in))
+  io.PC_out     := Mux(io.jumpOrBranch, 0.U, internal_PC)
 
+  val stall_delay = RegInit(false.B)
+  stall_delay := io.stall
+  val jOb_delay = RegInit(false.B)
+  jOb_delay := io.jumpOrBranch
+  val internal_instruction = RegInit(Instruction.NOP)
+  internal_instruction := Mux(io.jumpOrBranch, Instruction.NOP, io.instruction_in)
+  io.instruction_out := Mux(io.jumpOrBranch, Instruction.NOP, Mux(stall_delay, internal_instruction, io.instruction_in))
 }

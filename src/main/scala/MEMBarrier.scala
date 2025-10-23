@@ -1,23 +1,28 @@
 package FiveStage
-
 import chisel3._
 import chisel3.experimental.MultiIOModule
 
 class MEMBarrier extends MultiIOModule {
-  val io = IO(new Bundle {
-    // Inputs from MEM stage
-    val writeDataIn  = Input(UInt(32.W))  
-    val rdIn         = Input(UInt(5.W))  
-    val regWriteIn   = Input(Bool())    
+  val io = IO(
+    new Bundle {
+      val memOut_in        = Input(UInt(32.W))
+      val memOut_out       = Output(UInt(32.W))
 
-    // Outputs to WB stage
-    val writeDataOut = Output(UInt(32.W))
-    val rdOut        = Output(UInt(5.W))
-    val regWriteOut  = Output(Bool())
-  })
+      val regWrite_in      = Input(Bool())
+      val regWrite_out     = Output(Bool())
 
-  // Tous les signaux sont retardés d'un cycle pour le stage WB
-io.writeDataOut := io.writeDataIn
-io.rdOut        := io.rdIn
-io.regWriteOut  := io.regWriteIn
+      val registerRd_in    = Input(UInt(32.W))
+      val registerRd_out   = Output(UInt(32.W))
+    })
+
+  val internal_memOut = RegInit(0.U(32.W))
+  io.memOut_out := io.memOut_in
+
+  val internal_regWrite = RegInit(false.B)
+  internal_regWrite := io.regWrite_in
+  io.regWrite_out   := internal_regWrite
+
+  val internal_regRd = RegInit(0.U(32.W))
+  internal_regRd    := io.registerRd_in
+  io.registerRd_out := internal_regRd
 }

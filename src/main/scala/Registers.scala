@@ -74,49 +74,8 @@ class Registers() extends MultiIOModule {
   }
 
 
-  /*io.readData1 := 0.U
+  io.readData1 := 0.U
   io.readData2 := 0.U
   when(readAddress1 =/= 0.U){ io.readData1 := registerFile(readAddress1) }
   when(readAddress2 =/= 0.U){ io.readData2 := registerFile(readAddress2) }
-  */  
-  // --- Read ports with write-forward (bypass) ---
-val readData1_wire = Wire(UInt(32.W))
-val readData2_wire = Wire(UInt(32.W))
-
-// default fallback from memory (note: registerFile(...) peut être combinatoire selon l'inférence)
-val rf_read1 = registerFile(readAddress1)
-val rf_read2 = registerFile(readAddress2)
-
-// If there's a write this same cycle to the same reg, forward the writeData instead of reading memory
-val write_to_nonzero = writeEnable && (writeAddress =/= 0.U)
-
-readData1_wire := Mux(
-  write_to_nonzero && (writeAddress === readAddress1),
-  writeData,
-  rf_read1
-)
-
-readData2_wire := Mux(
-  write_to_nonzero && (writeAddress === readAddress2),
-  writeData,
-  rf_read2
-)
-
-// Respect x0 being zero
-io.readData1 := Mux(readAddress1 === 0.U, 0.U, readData1_wire)
-io.readData2 := Mux(readAddress2 === 0.U, 0.U, readData2_wire)
-
-// Debug printing 
-
-/* when(writeEnable && (writeAddress =/= 0.U)) {
-  printf(p"REG WRITE: r:${writeAddress} <= 0x${Hexadecimal(writeData)}\n")
-}
-when(readAddress1 =/= 0.U) {
-  printf(p"REG READ1: r:${readAddress1} -> 0x${Hexadecimal(io.readData1)} (forward? ${write_to_nonzero && (writeAddress === readAddress1)})\n")
-}
-when(readAddress2 =/= 0.U) {
-  printf(p"REG READ2: r:${readAddress2} -> 0x${Hexadecimal(io.readData2)} (forward? ${write_to_nonzero && (writeAddress === readAddress2)})\n")
-}
-*/
-
 }

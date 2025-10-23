@@ -1,134 +1,98 @@
 package FiveStage
-
 import chisel3._
+import chisel3.util.{ BitPat, MuxCase, MuxLookup }
 import chisel3.experimental.MultiIOModule
-import chisel3.util.{MuxLookup, MuxCase}
+
 
 class Execute extends MultiIOModule {
-  val io = IO(new Bundle {
-    // Inputs from ID stage
-    val op1        = Input(UInt(32.W))
-    val op2        = Input(UInt(32.W))
-    val aluOp      = Input(UInt(4.W))
-    val rd         = Input(UInt(5.W))
-    val regWriteIn = Input(Bool())
-    val memReadIn  = Input(Bool())
-    val memWriteIn = Input(Bool())
-    val writeDataIn = Input(UInt(32.W))
-    val jumpIn      = Input(Bool())
-    val returnAddrIn = Input(UInt(32.W))
-    val branchIn    = Input(Bool())
-    val branchTypeIn = Input(UInt(3.W))
-    val branchTargetIn = Input(UInt(32.W))
-    
-    // Register source addresses for forwarding (from ID/EX barrier)
-    val rs1        = Input(UInt(5.W))
-    val rs2        = Input(UInt(5.W))
-    
-    // Operand select signals to know if we use registers or immediates/PC
-    val op1Select  = Input(UInt(1.W))
-    val op2Select  = Input(UInt(1.W))
-    
-    // Forwarding inputs from MEM stage (from EX/MEM barrier)
-    val rd_MEM     = Input(UInt(5.W))
-    val regWrite_MEM = Input(Bool())
-    val aluResult_MEM = Input(UInt(32.W))
-    
-    // Forwarding inputs from WB stage (from MEM/WB barrier)
-    val rd_WB      = Input(UInt(5.W))
-    val regWrite_WB = Input(Bool())
-    val writeData_WB = Input(UInt(32.W))
+  val io = IO(
+    new Bundle {
+      val PC        = Input(UInt(32.W))
+      val PC_new    = Output(UInt(32.W))
 
-    // Outputs to MEM stage
-    val aluResult  = Output(UInt(32.W))
-    val rdOut      = Output(UInt(5.W))
-    val regWriteOut= Output(Bool())
-    val memReadOut = Output(Bool())
-    val memWriteOut= Output(Bool())
-    val writeDataOut = Output(UInt(32.W))
-    val jumpTarget = Output(UInt(32.W))
-    val jumpOut      = Output(Bool())
-    val returnAddrOut = Output(UInt(32.W))
+      val imm       = Input(UInt(32.W))
 
-    // Branch resolution outputs (fed back to IF stage)
-    val branchTaken = Output(Bool()) 
-    val branchTarget = Output(UInt(32.W))
-  })
+      val jump          = Input(Bool())
+      val branch        = Input(Bool())
+      val jumpORbranch  = Output(Bool())
+      val branchtype    = Input(UInt(3.W))
 
-  val alu = Module(new ALU)
-  val forwarder = Module(new ForwardingUnit)
-  
-  // Connect forwarding unit inputs
-  forwarder.io.rs1_EX := io.rs1
-  forwarder.io.rs2_EX := io.rs2
-  
-  forwarder.io.rd_MEM := io.rd_MEM
-  forwarder.io.regWrite_MEM := io.regWrite_MEM
-  forwarder.io.aluResult_MEM := io.aluResult_MEM
-  
-  forwarder.io.rd_WB := io.rd_WB
-  forwarder.io.regWrite_WB := io.regWrite_WB
-  forwarder.io.writeData_WB := io.writeData_WB
-  
-  forwarder.io.regData1 := io.op1
-  forwarder.io.regData2 := io.op2
-  
-  // Use forwarded operands for ALU
-  alu.io.op1   := forwarder.io.forwardedOp1
-  alu.io.op2   := forwarder.io.forwardedOp2
-  alu.io.aluOp := io.aluOp
+      val rdMEM   = Input(UInt(32.W))
+      val rdWB    = Input(UInt(32.W))
+      val rs1     = Input(UInt(32.W))
+      val rs2     = Input(UInt(32.W))
 
-  // Branch condition evaluation
-  val branchCondition = Wire(Bool())
-  val aluResult = alu.io.result
-  val op1Signed = forwarder.io.forwardedOp1.asSInt  // Use forwarded values for comparisons
-  val op2Signed = forwarder.io.forwardedOp2.asSInt
-  
-  // Branch condition evaluation based on comparison type
-  branchCondition := MuxLookup(io.branchTypeIn, false.B, Array(
-    branchType.beq  -> (aluResult === 0.U),                    // Equal (op1 - op2 == 0)
-    branchType.neq  -> (aluResult =/= 0.U),                    // Not equal (op1 - op2 != 0)
-    branchType.lt   -> (op1Signed < op2Signed),                // Less than (signed)
-    branchType.gte  -> (op1Signed >= op2Signed),               // Greater or equal (signed)
-    branchType.ltu  -> (forwarder.io.forwardedOp1 < forwarder.io.forwardedOp2),  // Less than (unsigned)
-    branchType.gteu -> (forwarder.io.forwardedOp1 >= forwarder.io.forwardedOp2)  // Greater or equal (unsigned)
-  ))
+      val valMEM  = Input(UInt(32.W))
+      val valWB   = Input(UInt(32.W))
 
-  val branchTaken = io.branchIn && branchCondition
+      val op1Select = Input(UInt(1.W))
+      val readData1 = Input(UInt(32.W))
+      val op2Select = Input(UInt(1.W))
+      val readData2 = Input(UInt(32.W))
+      
+      val ALUop     = Input(UInt(4.W))
+      val aluResult = Output(UInt(32.W))
 
-  // JALR requires clearing the LSB of the computed address
-  val jumpTarget = Wire(UInt(32.W))
-  jumpTarget := Mux(io.jumpIn, 
-    alu.io.result & "hFFFFFFFE".U,  // Clear LSB for JALR
-    alu.io.result
+      val memWrite = Input(Bool())
+      val memWriteData = Output(UInt(32.W))
+
+      val maybeStall = Input(Bool())
+      val stall = Output(Bool())
+    }
   )
 
-  // Pass-through outputs to MEM stage
-  io.aluResult   := alu.io.result
-  io.rdOut       := io.rd
-  io.regWriteOut := io.regWriteIn
+  import branchType._
 
-  io.memReadOut  := io.memReadIn
-  io.memWriteOut := io.memWriteIn
-  
-  // For store operations, we need to forward the write data as well
-  // This handles cases like: lw x1, 0(x2); sw x1, 4(x3)
-  val forwardedWriteData = Wire(UInt(32.W))
-  forwardedWriteData := MuxCase(io.writeDataIn, Array(
-    // Forward from MEM stage if rs2 (write data source) matches rd_MEM
-    (io.regWrite_MEM && (io.rd_MEM =/= 0.U) && (io.rd_MEM === io.rs2)) -> io.aluResult_MEM,
-    // Forward from WB stage if rs2 matches rd_WB  
-    (io.regWrite_WB && (io.rd_WB =/= 0.U) && (io.rd_WB === io.rs2)) -> io.writeData_WB
-  ))
-  
-  io.writeDataOut := forwardedWriteData
+  val alu = Module(new ALU).io
+  val forwardOp1 = Module(new ForwardingUnit).io
+  val forwardOp2 = Module(new ForwardingUnit).io
 
-  io.jumpOut   := io.jumpIn
-  io.jumpTarget := jumpTarget
-  io.returnAddrOut := io.returnAddrIn
+  val actionOnBranchType = Array(
+    branchType.beq    -> (alu.aluResult === 0.U),
+    branchType.neq    -> (alu.aluResult =/= 0.U),
+    branchType.gte    -> !alu.aluResult(0).asBool,
+    branchType.lt     -> alu.aluResult(0).asBool,
+    branchType.gteu   -> !alu.aluResult(0).asBool,
+    branchType.ltu    -> alu.aluResult(0).asBool,
+    branchType.jump   -> (false.B),
+    branchType.DC     -> (false.B),
+    )
 
-  // Branch resolution for IF stage
-  io.branchTaken := branchTaken
-  io.branchTarget := io.branchTargetIn
+  val branchComp = MuxLookup(io.branchtype, false.B, actionOnBranchType).asBool
 
+
+  io.jumpORbranch := io.jump | (branchComp & io.branch)
+
+
+  forwardOp1.maybeStall := io.maybeStall
+  forwardOp1.realStall  := io.stall
+  forwardOp1.inputReg := io.rs1
+  forwardOp1.inputVal := io.readData1
+  forwardOp1.rdWB := io.rdWB
+  forwardOp1.valWB := io.valWB
+  forwardOp1.rdMEM := io.rdMEM
+  forwardOp1.valMEM := io.valMEM
+
+  forwardOp2.maybeStall := io.maybeStall
+  forwardOp2.realStall  := io.stall
+  forwardOp2.inputReg := io.rs2
+  forwardOp2.inputVal := io.readData2
+  forwardOp2.rdWB := io.rdWB
+  forwardOp2.valWB := io.valWB
+  forwardOp2.rdMEM := io.rdMEM
+  forwardOp2.valMEM := io.valMEM
+
+
+  io.stall := (forwardOp1.stall & (io.op1Select === Op1Select.rs1)) | (forwardOp2.stall & (io.op2Select === Op2Select.rs2)) | (forwardOp2.stall & io.memWrite) 
+
+  val op1 = forwardOp1.valueToUse
+  val op2 = forwardOp2.valueToUse
+  alu.op1 := Mux(io.op1Select === Op1Select.rs1, op1, io.PC)
+  alu.op2 := Mux(io.op2Select === Op2Select.rs2, op2, io.imm)
+  alu.ALUop := io.ALUop
+
+  io.PC_new := Mux(io.branch, io.PC + io.imm, alu.aluResult)
+  io.aluResult := Mux(io.jump, io.PC + 4.U, alu.aluResult)
+  io.memWriteData := op2
 }
+
