@@ -124,7 +124,6 @@ class InstructionDecode extends MultiIOModule {
   val isSimpleBranch = isBEQ || isBNE
   
   // Check for data hazards on branch operands
-  // Hazard exists if rs1 or rs2 matches a destination in EX or MEM
   val rs1HasHazard = (io.instruction.registerRs1 =/= 0.U) && 
                      ((io.instruction.registerRs1 === io.exDestReg) ||
                       (io.instruction.registerRs1 === io.memDestReg))
@@ -135,11 +134,18 @@ class InstructionDecode extends MultiIOModule {
   
   val hasDataHazard = rs1HasHazard || rs2HasHazard
   
+  // Detect if current instruction is a NOP (flushed instruction)
+  val isNOP = io.instruction.asUInt === Instruction.NOP.asUInt
+  
   // Can only resolve early if:
   // 1. It's a simple branch (BEQ or BNE)
   // 2. It's actually a branch instruction
   // 3. No data hazards on the operands
-  val canResolveEarly = isSimpleBranch && decoder.controlSignals.branch && !hasDataHazard
+  // 4. Not a NOP (flushed instruction)
+  val canResolveEarly = isSimpleBranch && 
+                        decoder.controlSignals.branch && 
+                        !hasDataHazard &&
+                        !isNOP
   
   // Evaluate branch condition
   val branchCondition = Wire(Bool())
@@ -154,12 +160,12 @@ class InstructionDecode extends MultiIOModule {
   // Calculate branch target (PC + immediate)
   val branchTarget = io.pcIn + io.immediate
   
-  // The early branch signal goes through a register before affecting the pipeline
+  // Register outputs to break combinational loop
   val earlyBranchTakenReg = RegInit(false.B)
   val earlyBranchTargetReg = RegInit(0.U(32.W))
   val isEarlyBranchReg = RegInit(false.B)
   
-  earlyBranchTakenReg := canResolveEarly && branchCondition && decoder.controlSignals.branch
+  earlyBranchTakenReg := canResolveEarly && branchCondition
   earlyBranchTargetReg := branchTarget
   isEarlyBranchReg := canResolveEarly
   

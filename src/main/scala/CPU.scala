@@ -104,9 +104,9 @@ class CPU extends MultiIOModule {
   idExBarrier.destRegIn     := idStage.io.destRegOut
   idExBarrier.isEarlyBranchIn := idStage.io.isEarlyBranch
   idExBarrier.stallPipeline := exStage.io.stallRequired
-  // Flush on early or late branch
-  // Early branch signal is registered, so no combinational loop
-  idExBarrier.flushPipeline := idStage.io.earlyBranchTaken || exMemBarrier.takeBranchOut
+  // DON'T flush IDBarrier on early branch - the branch instruction itself is in ID!
+  // Only flush on late branch from EX
+  idExBarrier.flushPipeline := exMemBarrier.takeBranchOut
 
   // ========== EX Stage Connections ==========
   exStage.io.pcIn           := idExBarrier.pcOut
