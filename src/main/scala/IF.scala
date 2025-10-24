@@ -2,6 +2,10 @@ package FiveStage
 import chisel3._
 import chisel3.experimental.MultiIOModule
 
+/**
+ * Instruction Fetch (IF) Stage
+ * Fetches instructions from memory and manages PC updates
+ */
 class InstructionFetch extends MultiIOModule {
 
   // Don't touch
@@ -12,29 +16,19 @@ class InstructionFetch extends MultiIOModule {
     }
   )
 
-
-  /**
-    * TODO: Add input signals for handling events such as jumps
-
-    * TODO: Add output signal for the instruction. 
-    * The instruction is of type Bundle, which means that you must
-    * use the same syntax used in the testHarness for IMEM setup signals
-    * further up.
-    */
   val io = IO(
     new Bundle {
-      val PC_new = Input(UInt(32.W))
-      val jumpORbranch   = Input(Bool())
+      val branchTarget   = Input(UInt(32.W))  // Target address for branch/jump
+      val takeBranch     = Input(Bool())      // Branch/jump taken signal
 
-      val PC = Output(UInt())
-      val instruction = Output(new Instruction)
+      val currentPC      = Output(UInt())     // Current program counter
+      val instruction    = Output(new Instruction)
 
-      val stall = Input(Bool())
+      val stallPipeline  = Input(Bool())      // Stall signal from hazard detection
     })
 
   val IMEM = Module(new IMEM)
-  val PC   = RegInit(UInt(32.W), 0.U)
-
+  val programCounter = RegInit(UInt(32.W), 0.U)
 
   /**
     * Setup. You should not change this code
@@ -42,28 +36,29 @@ class InstructionFetch extends MultiIOModule {
   IMEM.testHarness.setupSignals := testHarness.IMEMsetup
   testHarness.PC := IMEM.testHarness.requestedAddress
 
+  // Delay branch signal for NOP insertion timing
+  val branchTakenPrev = RegInit(false.B)
+  branchTakenPrev := io.takeBranch
 
-  /**
-    * TODO: Your code here.
-    * 
-    * You should expand on or rewrite the code below.
-    */
-  val delayedJoB = RegInit(false.B)
-  delayedJoB := io.jumpORbranch
+  // PC update logic: branch > stall > increment
+  programCounter := Mux(io.takeBranch, io.branchTarget, 
+                      Mux(io.stallPipeline, programCounter, programCounter + 4.U))
+  
+  io.currentPC := programCounter
+  IMEM.io.instructionAddress := programCounter
 
-  PC := Mux(io.jumpORbranch, io.PC_new, Mux(io.stall, PC, PC + 4.U))
-  io.PC := PC
-  IMEM.io.instructionAddress := PC
-
-  val instruction = Wire(new Instruction)
-  instruction := IMEM.io.instruction.asTypeOf(new Instruction)
-  io.instruction := Mux(delayedJoB, Instruction.NOP, instruction)
+  // Fetch instruction from memory
+  val fetchedInstr = Wire(new Instruction)
+  fetchedInstr := IMEM.io.instruction.asTypeOf(new Instruction)
+  
+  // Insert NOP if branch was taken in previous cycle
+  io.instruction := Mux(branchTakenPrev, Instruction.NOP, fetchedInstr)
 
   /**
     * Setup. You should not change this code.
     */
   when(testHarness.IMEMsetup.setup) {
-    PC := 0.U
-    instruction := Instruction.NOP
+    programCounter := 0.U
+    fetchedInstr := Instruction.NOP
   }
 }

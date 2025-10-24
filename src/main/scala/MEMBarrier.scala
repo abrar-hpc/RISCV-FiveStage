@@ -2,27 +2,35 @@ package FiveStage
 import chisel3._
 import chisel3.experimental.MultiIOModule
 
+/**
+ * MEM/WB Pipeline Barrier
+ * Separates Memory from Write-Back stage
+ * Simple passthrough for write-back data
+ */
 class MEMBarrier extends MultiIOModule {
   val io = IO(
     new Bundle {
-      val memOut_in        = Input(UInt(32.W))
-      val memOut_out       = Output(UInt(32.W))
+      val wbDataIn     = Input(UInt(32.W))
+      val wbDataOut    = Output(UInt(32.W))
 
-      val regWrite_in      = Input(Bool())
-      val regWrite_out     = Output(Bool())
+      val regWriteIn   = Input(Bool())
+      val regWriteOut  = Output(Bool())
 
-      val registerRd_in    = Input(UInt(32.W))
-      val registerRd_out   = Output(UInt(32.W))
+      val destRegIn    = Input(UInt(32.W))
+      val destRegOut   = Output(UInt(32.W))
     })
 
-  val internal_memOut = RegInit(0.U(32.W))
-  io.memOut_out := io.memOut_in
+  // Write-back data (direct passthrough for timing)
+  val storedWbData = RegInit(0.U(32.W))
+  io.wbDataOut := io.wbDataIn
 
-  val internal_regWrite = RegInit(false.B)
-  internal_regWrite := io.regWrite_in
-  io.regWrite_out   := internal_regWrite
+  // Register write enable
+  val storedRegWrite = RegInit(false.B)
+  storedRegWrite := io.regWriteIn
+  io.regWriteOut := storedRegWrite
 
-  val internal_regRd = RegInit(0.U(32.W))
-  internal_regRd    := io.registerRd_in
-  io.registerRd_out := internal_regRd
+  // Destination register
+  val storedDestReg = RegInit(0.U(32.W))
+  storedDestReg := io.destRegIn
+  io.destRegOut := storedDestReg
 }

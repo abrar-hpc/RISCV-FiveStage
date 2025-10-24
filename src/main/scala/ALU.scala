@@ -4,31 +4,36 @@ import chisel3.util.BitPat
 import chisel3.util.MuxLookup
 import chisel3.experimental.MultiIOModule
 
+/**
+ * Arithmetic Logic Unit (ALU)
+ * Performs arithmetic and logical operations based on operation control signal
+ */
 class ALU() extends MultiIOModule {
   import ALUOps._
 
-
   val io = IO(
     new Bundle {
-      val op1       = Input(UInt(32.W))
-      val op2       = Input(UInt(32.W))
-      val ALUop     = Input(UInt(4.W))
+      val operand1  = Input(UInt(32.W))  // First operand
+      val operand2  = Input(UInt(32.W))  // Second operand
+      val operation = Input(UInt(4.W))   // ALU operation code
 
-      val aluResult = Output(UInt(32.W))
+      val result = Output(UInt(32.W))    // Result of operation
     })
 
-  val ALUopMap = Array(
-    ADD    -> (io.op1 + io.op2),
-    SUB    -> (io.op1 - io.op2),
-    AND    -> (io.op1 & io.op2),
-    OR     -> (io.op1 | io.op2),
-    XOR    -> (io.op1 ^ io.op2),
-    SLT    -> (io.op1.asSInt < io.op2.asSInt).asUInt,
-    SLL    -> (io.op1 << io.op2(4, 0)),
-    SLTU   -> (io.op1 < io.op2),
-    SRL    -> (io.op1 >> io.op2(4, 0)),
-    SRA    -> (io.op1.asSInt >> io.op2(4, 0)).asUInt,
-    )
+  // Map ALU operations to their implementations
+  val operationMap = Array(
+    ADD  -> (io.operand1 + io.operand2),
+    SUB  -> (io.operand1 - io.operand2),
+    AND  -> (io.operand1 & io.operand2),
+    OR   -> (io.operand1 | io.operand2),
+    XOR  -> (io.operand1 ^ io.operand2),
+    SLT  -> (io.operand1.asSInt < io.operand2.asSInt).asUInt,  // Signed comparison
+    SLL  -> (io.operand1 << io.operand2(4, 0)),                 // Shift left logical
+    SLTU -> (io.operand1 < io.operand2),                         // Unsigned comparison
+    SRL  -> (io.operand1 >> io.operand2(4, 0)),                 // Shift right logical
+    SRA  -> (io.operand1.asSInt >> io.operand2(4, 0)).asUInt,   // Shift right arithmetic
+  )
 
-  io.aluResult := MuxLookup(io.ALUop, io.op2, ALUopMap)
+  // Select operation result, default to operand2 (for LUI instruction)
+  io.result := MuxLookup(io.operation, io.operand2, operationMap)
 }

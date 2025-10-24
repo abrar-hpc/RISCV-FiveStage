@@ -2,121 +2,137 @@ package FiveStage
 import chisel3._
 import chisel3.experimental.MultiIOModule
 
+/**
+ * ID/EX Pipeline Barrier
+ * Separates Instruction Decode from Execute stage
+ * Handles stalls and flushes for all control/data signals
+ */
 class IDBarrier extends MultiIOModule {
   val io = IO(
     new Bundle {
-      val PC_in         = Input(UInt(32.W))
-      val PC_out        = Output(UInt(32.W))
+      val pcIn         = Input(UInt(32.W))
+      val pcOut        = Output(UInt(32.W))
 
-      val imm_in          = Input(UInt(32.W))
-      val imm_out         = Output(UInt(32.W))
+      val immIn        = Input(UInt(32.W))
+      val immOut       = Output(UInt(32.W))
 
-      val jump_in       = Input(Bool())
-      val jump_out      = Output(Bool())
+      val jumpIn       = Input(Bool())
+      val jumpOut      = Output(Bool())
 
-      val branch_in     = Input(Bool())
-      val branch_out    = Output(Bool())
+      val branchIn     = Input(Bool())
+      val branchOut    = Output(Bool())
 
-      val branchtype_in     = Input(UInt(3.W))
-      val branchtype_out    = Output(UInt(3.W))
+      val branchTypeIn = Input(UInt(3.W))
+      val branchTypeOut = Output(UInt(3.W))
 
-      val ALUop_in      = Input(UInt(4.W))
-      val ALUop_out     = Output(UInt(4.W))
+      val aluOpIn      = Input(UInt(4.W))
+      val aluOpOut     = Output(UInt(4.W))
 
-      val op1Select_in        = Input(UInt(32.W))
-      val op1Select_out       = Output(UInt(32.W))
+      val op1SelIn     = Input(UInt(32.W))
+      val op1SelOut    = Output(UInt(32.W))
 
-      val op2Select_in        = Input(UInt(32.W))
-      val op2Select_out       = Output(UInt(32.W))
+      val op2SelIn     = Input(UInt(32.W))
+      val op2SelOut    = Output(UInt(32.W))
 
-      val readData1_in         = Input(UInt(32.W))
-      val readData1_out        = Output(UInt(32.W))
-      val readData2_in         = Input(UInt(32.W))
-      val readData2_out        = Output(UInt(32.W))
+      val regData1In   = Input(UInt(32.W))
+      val regData1Out  = Output(UInt(32.W))
+      val regData2In   = Input(UInt(32.W))
+      val regData2Out  = Output(UInt(32.W))
 
-      val memWrite_in   = Input(Bool())
-      val memWrite_out  = Output(Bool())
+      val memWriteIn   = Input(Bool())
+      val memWriteOut  = Output(Bool())
 
-      val memRead_in    = Input(Bool())
-      val memRead_out   = Output(Bool())
+      val memReadIn    = Input(Bool())
+      val memReadOut   = Output(Bool())
 
-      val rs1_in        = Input(UInt(32.W))
-      val rs1_out       = Output(UInt(32.W))
+      val sourceReg1In = Input(UInt(32.W))
+      val sourceReg1Out = Output(UInt(32.W))
 
-      val rs2_in        = Input(UInt(32.W))
-      val rs2_out       = Output(UInt(32.W))
+      val sourceReg2In = Input(UInt(32.W))
+      val sourceReg2Out = Output(UInt(32.W))
 
-      val regWrite_in     = Input(Bool())
-      val regWrite_out    = Output(Bool())
+      val regWriteIn   = Input(Bool())
+      val regWriteOut  = Output(Bool())
 
-      val registerRd_in   = Input(UInt(32.W))
-      val registerRd_out  = Output(UInt(32.W))
+      val destRegIn    = Input(UInt(32.W))
+      val destRegOut   = Output(UInt(32.W))
 
-      val stall = Input(Bool())
-      val jumpOrBranch = Input(Bool())
+      val stallPipeline = Input(Bool())  // Hold values
+      val flushPipeline = Input(Bool())  // Insert bubble
     })
 
-  val internal_PC   = RegInit(0.U(32.W))
-  internal_PC   := Mux(io.stall, internal_PC, io.PC_in)
-  io.PC_out     := Mux(io.jumpOrBranch, 0.U, internal_PC)
+  // PC barrier
+  val storedPC = RegInit(0.U(32.W))
+  storedPC := Mux(io.stallPipeline, storedPC, io.pcIn)
+  io.pcOut := Mux(io.flushPipeline, 0.U, storedPC)
 
-  val internal_imm   = RegInit(0.U(32.W))
-  internal_imm   := Mux(io.stall, internal_imm, io.imm_in)
-  io.imm_out     := Mux(io.jumpOrBranch, 0.U, internal_imm)
+  // Immediate barrier
+  val storedImm = RegInit(0.U(32.W))
+  storedImm := Mux(io.stallPipeline, storedImm, io.immIn)
+  io.immOut := Mux(io.flushPipeline, 0.U, storedImm)
 
-  val internal_jump   = RegInit(false.B)
-  internal_jump   := Mux(io.stall, internal_jump, io.jump_in)
-  io.jump_out     := Mux(io.jumpOrBranch, false.B, internal_jump)
+  // Jump control barrier
+  val storedJump = RegInit(false.B)
+  storedJump := Mux(io.stallPipeline, storedJump, io.jumpIn)
+  io.jumpOut := Mux(io.flushPipeline, false.B, storedJump)
 
-  val internal_branch   = RegInit(false.B)
-  internal_branch   := Mux(io.stall, internal_branch, io.branch_in)
-  io.branch_out     := Mux(io.jumpOrBranch, false.B, internal_branch)
+  // Branch control barrier
+  val storedBranch = RegInit(false.B)
+  storedBranch := Mux(io.stallPipeline, storedBranch, io.branchIn)
+  io.branchOut := Mux(io.flushPipeline, false.B, storedBranch)
 
-  val internal_branchtype   = RegInit(branchType.DC)
-  internal_branchtype   := Mux(io.stall, internal_branchtype, io.branchtype_in)
-  io.branchtype_out     := Mux(io.jumpOrBranch, branchType.DC, internal_branchtype)
+  // Branch type barrier
+  val storedBranchType = RegInit(branchType.DC)
+  storedBranchType := Mux(io.stallPipeline, storedBranchType, io.branchTypeIn)
+  io.branchTypeOut := Mux(io.flushPipeline, branchType.DC, storedBranchType)
 
-  val internal_ALUop = RegInit(0.U(4.W))
-  internal_ALUop := Mux(io.stall, internal_ALUop, io.ALUop_in)
-  io.ALUop_out   := Mux(io.jumpOrBranch, 0.U, internal_ALUop)
+  // ALU operation barrier
+  val storedAluOp = RegInit(0.U(4.W))
+  storedAluOp := Mux(io.stallPipeline, storedAluOp, io.aluOpIn)
+  io.aluOpOut := Mux(io.flushPipeline, 0.U, storedAluOp)
 
-  val internal_op1Select = RegInit(0.U(32.W))
-  internal_op1Select := Mux(io.stall, internal_op1Select, io.op1Select_in)
-  io.op1Select_out   := Mux(io.jumpOrBranch, 0.U, internal_op1Select)
+  // Operand selector barriers
+  val storedOp1Sel = RegInit(0.U(32.W))
+  storedOp1Sel := Mux(io.stallPipeline, storedOp1Sel, io.op1SelIn)
+  io.op1SelOut := Mux(io.flushPipeline, 0.U, storedOp1Sel)
 
-  val internal_op2Select = RegInit(0.U(32.W))
-  internal_op2Select := Mux(io.stall, internal_op2Select, io.op2Select_in)
-  io.op2Select_out   := Mux(io.jumpOrBranch, 0.U, internal_op2Select)
+  val storedOp2Sel = RegInit(0.U(32.W))
+  storedOp2Sel := Mux(io.stallPipeline, storedOp2Sel, io.op2SelIn)
+  io.op2SelOut := Mux(io.flushPipeline, 0.U, storedOp2Sel)
 
-  val internal_readData1 = RegInit(0.U(32.W))
-  internal_readData1 := Mux(io.stall, internal_readData1, io.readData1_in)
-  io.readData1_out   := Mux(io.jumpOrBranch, 0.U, internal_readData1)
+  // Register data barriers
+  val storedRegData1 = RegInit(0.U(32.W))
+  storedRegData1 := Mux(io.stallPipeline, storedRegData1, io.regData1In)
+  io.regData1Out := Mux(io.flushPipeline, 0.U, storedRegData1)
 
-  val internal_readData2 = RegInit(0.U(32.W))
-  internal_readData2 := Mux(io.stall, internal_readData2, io.readData2_in)
-  io.readData2_out   := Mux(io.jumpOrBranch, 0.U, internal_readData2)
+  val storedRegData2 = RegInit(0.U(32.W))
+  storedRegData2 := Mux(io.stallPipeline, storedRegData2, io.regData2In)
+  io.regData2Out := Mux(io.flushPipeline, 0.U, storedRegData2)
 
-  val internal_memWrite = RegInit(false.B)
-  internal_memWrite := Mux(io.stall, internal_memWrite, io.memWrite_in)
-  io.memWrite_out   := Mux(io.jumpOrBranch, false.B, internal_memWrite)
+  // Memory control barriers
+  val storedMemWrite = RegInit(false.B)
+  storedMemWrite := Mux(io.stallPipeline, storedMemWrite, io.memWriteIn)
+  io.memWriteOut := Mux(io.flushPipeline, false.B, storedMemWrite)
 
-  val internal_memRead = RegInit(false.B)
-  internal_memRead := Mux(io.stall, internal_memRead, io.memRead_in)
-  io.memRead_out   := Mux(io.jumpOrBranch, false.B, internal_memRead)
+  val storedMemRead = RegInit(false.B)
+  storedMemRead := Mux(io.stallPipeline, storedMemRead, io.memReadIn)
+  io.memReadOut := Mux(io.flushPipeline, false.B, storedMemRead)
 
-  val internal_rs1 = RegInit(0.U(32.W))
-  internal_rs1 := Mux(io.stall, internal_rs1, io.rs1_in)
-  io.rs1_out   := Mux(io.jumpOrBranch, 0.U, internal_rs1)
+  // Source register barriers (for forwarding)
+  val storedSrcReg1 = RegInit(0.U(32.W))
+  storedSrcReg1 := Mux(io.stallPipeline, storedSrcReg1, io.sourceReg1In)
+  io.sourceReg1Out := Mux(io.flushPipeline, 0.U, storedSrcReg1)
 
-  val internal_rs2 = RegInit(0.U(32.W))
-  internal_rs2 := Mux(io.stall, internal_rs2, io.rs2_in)
-  io.rs2_out   := Mux(io.jumpOrBranch, 0.U, internal_rs2)
+  val storedSrcReg2 = RegInit(0.U(32.W))
+  storedSrcReg2 := Mux(io.stallPipeline, storedSrcReg2, io.sourceReg2In)
+  io.sourceReg2Out := Mux(io.flushPipeline, 0.U, storedSrcReg2)
 
-  val internal_regWrite = RegInit(false.B)
-  internal_regWrite := Mux(io.stall, internal_regWrite, io.regWrite_in)
-  io.regWrite_out   := Mux(io.jumpOrBranch, false.B, internal_regWrite)
+  // Register write control barriers
+  val storedRegWrite = RegInit(false.B)
+  storedRegWrite := Mux(io.stallPipeline, storedRegWrite, io.regWriteIn)
+  io.regWriteOut := Mux(io.flushPipeline, false.B, storedRegWrite)
 
-  val internal_regRd = RegInit(0.U(32.W))
-  internal_regRd    := Mux(io.stall, internal_regRd, io.registerRd_in)
-  io.registerRd_out := Mux(io.jumpOrBranch, 0.U, internal_regRd)
+  val storedDestReg = RegInit(0.U(32.W))
+  storedDestReg := Mux(io.stallPipeline, storedDestReg, io.destRegIn)
+  io.destRegOut := Mux(io.flushPipeline, 0.U, storedDestReg)
 }

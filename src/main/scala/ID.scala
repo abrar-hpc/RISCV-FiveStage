@@ -3,7 +3,10 @@ import chisel3._
 import chisel3.util.{ BitPat, MuxCase, MuxLookup }
 import chisel3.experimental.MultiIOModule
 
-
+/**
+ * Instruction Decode (ID) Stage
+ * Decodes instructions, reads registers, generates immediates
+ */
 class InstructionDecode extends MultiIOModule {
 
   // Don't touch the test harness
@@ -11,40 +14,38 @@ class InstructionDecode extends MultiIOModule {
     new Bundle {
       val registerSetup = Input(new RegisterSetupSignals)
       val registerPeek  = Output(UInt(32.W))
-
       val testUpdates   = Output(new RegisterUpdates)
     })
-
 
   val io = IO(
     new Bundle {
       val instruction    = Input(new Instruction)
-      val PC             = Input(UInt())
+      val pcIn           = Input(UInt())
 
-      val imm            = Output(UInt(32.W))
+      val immediate      = Output(UInt(32.W))
 
-      val jump           = Output(Bool())
-      val branch         = Output(Bool())
-      val branchtype     = Output(UInt(3.W))
+      val jumpSignal     = Output(Bool())
+      val branchSignal   = Output(Bool())
+      val branchType     = Output(UInt(3.W))
 
-      val memWrite       = Output(Bool())
-      val memRead        = Output(Bool())
+      val memWriteSig    = Output(Bool())
+      val memReadSig     = Output(Bool())
 
-      val ALUop          = Output(UInt(4.W))
-      val readData1      = Output(UInt(32.W))
-      val op1Select      = Output(UInt(1.W))
-      val readData2      = Output(UInt(32.W))
-      val op2Select      = Output(UInt(1.W))
+      val aluOperation   = Output(UInt(4.W))
+      val regData1       = Output(UInt(32.W))
+      val op1Selector    = Output(UInt(1.W))
+      val regData2       = Output(UInt(32.W))
+      val op2Selector    = Output(UInt(1.W))
 
-      val rs1            = Output(UInt(32.W))
-      val rs2            = Output(UInt(32.W))
+      val sourceReg1     = Output(UInt(32.W))  // rs1 address
+      val sourceReg2     = Output(UInt(32.W))  // rs2 address
 
-      val writeData      = Input(UInt(32.W))
+      val wbData         = Input(UInt(32.W))   // Write-back data
 
-      val regWrite_out   = Output(Bool())
-      val regWrite_in    = Input(Bool())
-      val registerRd_out = Output(UInt(32.W))
-      val registerRd_in  = Input(UInt(32.W))
+      val regWriteOut    = Output(Bool())      // Register write enable (to next stage)
+      val regWriteIn     = Input(Bool())       // Register write enable (from WB)
+      val destRegOut     = Output(UInt(32.W))  // Destination register (to next stage)
+      val destRegIn      = Input(UInt(32.W))   // Destination register (from WB)
     }
   )
 
@@ -58,38 +59,42 @@ class InstructionDecode extends MultiIOModule {
   testHarness.registerPeek    := registers.io.readData1
   testHarness.testUpdates     := registers.testHarness.testUpdates
 
-  /*
-   * Your code here
-   */
-  io.memWrite := decoder.controlSignals.memWrite
-  io.memRead := decoder.controlSignals.memRead
-
-  io.regWrite_out := decoder.controlSignals.regWrite
-  io.registerRd_out := Mux(decoder.controlSignals.regWrite, io.instruction.registerRd, 0.U)
-
-  io.jump   := decoder.controlSignals.jump
-  io.branch := decoder.controlSignals.branch
-  io.branchtype := decoder.branchType
-
-  registers.io.readAddress1 := io.instruction.registerRs1
-  registers.io.readAddress2 := io.instruction.registerRs2
-  registers.io.writeEnable  := io.regWrite_in
-  registers.io.writeAddress := io.registerRd_in
-  registers.io.writeData    := io.writeData
-
+  // Connect decoder
   decoder.instruction := io.instruction
 
-  io.readData1 := Mux(io.instruction.registerRs1 === io.registerRd_in & io.registerRd_in =/= 0.U, io.writeData, registers.io.readData1)
-  io.op1Select := decoder.op1Select
-  io.readData2 := Mux(io.instruction.registerRs2 === io.registerRd_in & io.registerRd_in =/= 0.U, io.writeData, registers.io.readData2)
-  io.op2Select := decoder.op2Select
+  // Output control signals
+  io.memWriteSig := decoder.controlSignals.memWrite
+  io.memReadSig  := decoder.controlSignals.memRead
+  io.regWriteOut := decoder.controlSignals.regWrite
+  io.destRegOut  := Mux(decoder.controlSignals.regWrite, io.instruction.registerRd, 0.U)
 
-  io.rs1 := io.instruction.registerRs1
-  io.rs2 := io.instruction.registerRs2
+  io.jumpSignal   := decoder.controlSignals.jump
+  io.branchSignal := decoder.controlSignals.branch
+  io.branchType   := decoder.branchType
 
-  io.ALUop := decoder.ALUop
+  // Register file connections
+  registers.io.readAddress1 := io.instruction.registerRs1
+  registers.io.readAddress2 := io.instruction.registerRs2
+  registers.io.writeEnable  := io.regWriteIn
+  registers.io.writeAddress := io.destRegIn
+  registers.io.writeData    := io.wbData
 
-  val rawImm = MuxLookup(decoder.immType, 0.S(32.W), Seq(
+  // Internal forwarding for same-cycle write-read
+  val forwardRs1 = (io.instruction.registerRs1 === io.destRegIn) && (io.destRegIn =/= 0.U)
+  val forwardRs2 = (io.instruction.registerRs2 === io.destRegIn) && (io.destRegIn =/= 0.U)
+  
+  io.regData1 := Mux(forwardRs1, io.wbData, registers.io.readData1)
+  io.op1Selector := decoder.op1Select
+  io.regData2 := Mux(forwardRs2, io.wbData, registers.io.readData2)
+  io.op2Selector := decoder.op2Select
+
+  io.sourceReg1 := io.instruction.registerRs1
+  io.sourceReg2 := io.instruction.registerRs2
+
+  io.aluOperation := decoder.ALUop
+
+  // Generate immediate based on format
+  val rawImmediate = MuxLookup(decoder.immType, 0.S(32.W), Seq(
     ImmFormat.ITYPE -> io.instruction.immediateIType,
     ImmFormat.STYPE -> io.instruction.immediateSType,
     ImmFormat.BTYPE -> io.instruction.immediateBType,
@@ -97,5 +102,5 @@ class InstructionDecode extends MultiIOModule {
     ImmFormat.JTYPE -> io.instruction.immediateJType
   ))
 
-  io.imm := rawImm.pad(32).asUInt
+  io.immediate := rawImmediate.pad(32).asUInt
 }
