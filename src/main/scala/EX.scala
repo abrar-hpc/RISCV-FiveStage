@@ -4,8 +4,9 @@ import chisel3.util.{ BitPat, MuxCase, MuxLookup }
 import chisel3.experimental.MultiIOModule
 
 /**
- * Execute (EX) Stage
- * Performs ALU operations, evaluates branches, handles forwarding
+ * Execute (EX) Stage with support for Fast Branch Handling
+ * Performs ALU operations, evaluates branches (BGE, BLT, etc.), handles forwarding
+ * Note: BEQ/BNE are handled in ID stage for better performance
  */
 class Execute extends MultiIOModule {
   val io = IO(
@@ -19,6 +20,8 @@ class Execute extends MultiIOModule {
       val branchSignal    = Input(Bool())
       val takeBranchOut   = Output(Bool())
       val branchType      = Input(UInt(3.W))
+      
+      val isEarlyBranch   = Input(Bool())  // Was this branch resolved in ID?
 
       val destRegMEM      = Input(UInt(32.W))  // rd in MEM stage
       val destRegWB       = Input(UInt(32.W))  // rd in WB stage
@@ -86,22 +89,25 @@ class Execute extends MultiIOModule {
   alu.operand2 := Mux(io.op2Selector === Op2Select.rs2, finalOp2, io.immediate)
   alu.operation := io.aluOperation
 
-  // Branch condition evaluation
+  // Branch condition evaluation (for BGE, BLT, BGEU, BLTU - NOT for BEQ/BNE)
   val branchConditions = Array(
-    branchType.beq  -> (alu.result === 0.U),
-    branchType.neq  -> (alu.result =/= 0.U),
-    branchType.gte  -> !alu.result(0).asBool,
-    branchType.lt   -> alu.result(0).asBool,
-    branchType.gteu -> !alu.result(0).asBool,
-    branchType.ltu  -> alu.result(0).asBool,
+    branchType.beq  -> (alu.result === 0.U),      // These two won't be used
+    branchType.neq  -> (alu.result =/= 0.U),      // if early branch works
+    branchType.gte  -> !alu.result(0).asBool,     // BGE
+    branchType.lt   -> alu.result(0).asBool,      // BLT
+    branchType.gteu -> !alu.result(0).asBool,     // BGEU
+    branchType.ltu  -> alu.result(0).asBool,      // BLTU
     branchType.jump -> false.B,
     branchType.DC   -> false.B,
   )
 
   val branchCondMet = MuxLookup(io.branchType, false.B, branchConditions).asBool
 
-  // Take branch if jump or (branch and condition met)
-  io.takeBranchOut := io.jumpSignal || (branchCondMet && io.branchSignal)
+  // Take branch if:
+  // - Jump instruction (JAL, JALR), OR
+  // - Branch instruction AND condition met AND not already resolved in ID
+  // Note: If isEarlyBranch is true, the branch was handled in ID, so we output false here
+  io.takeBranchOut := io.jumpSignal || (branchCondMet && io.branchSignal && !io.isEarlyBranch)
 
   // Calculate branch target
   io.branchTargetOut := Mux(io.branchSignal, io.pcIn + io.immediate, alu.result)

@@ -3,8 +3,10 @@ import chisel3._
 import chisel3.experimental.MultiIOModule
 
 /**
- * Instruction Fetch (IF) Stage
+ * Instruction Fetch (IF) Stage with Fast Branch Handling support
  * Fetches instructions from memory and manages PC updates
+ * Handles both early branches (from ID) and late branches (from EX)
+ * Early branch signal is already registered in ID to avoid combinational loops
  */
 class InstructionFetch extends MultiIOModule {
 
@@ -18,8 +20,13 @@ class InstructionFetch extends MultiIOModule {
 
   val io = IO(
     new Bundle {
-      val branchTarget   = Input(UInt(32.W))  // Target address for branch/jump
-      val takeBranch     = Input(Bool())      // Branch/jump taken signal
+      // Early branch (from ID stage - BEQ/BNE) - already registered
+      val earlyBranchTaken  = Input(Bool())
+      val earlyBranchTarget = Input(UInt(32.W))
+      
+      // Late branch (from EX stage - BGE/BLT/jumps)
+      val lateBranchTaken   = Input(Bool())
+      val lateBranchTarget  = Input(UInt(32.W))
 
       val currentPC      = Output(UInt())     // Current program counter
       val instruction    = Output(new Instruction)
@@ -36,13 +43,25 @@ class InstructionFetch extends MultiIOModule {
   IMEM.testHarness.setupSignals := testHarness.IMEMsetup
   testHarness.PC := IMEM.testHarness.requestedAddress
 
-  // Delay branch signal for NOP insertion timing
-  val branchTakenPrev = RegInit(false.B)
-  branchTakenPrev := io.takeBranch
+  // Delay late branch signal for proper NOP insertion timing
+  val lateBranchPrev = RegInit(false.B)
+  lateBranchPrev := io.lateBranchTaken
 
-  // PC update logic: branch > stall > increment
-  programCounter := Mux(io.takeBranch, io.branchTarget, 
-                      Mux(io.stallPipeline, programCounter, programCounter + 4.U))
+  // PC update logic with priority: early branch > late branch > stall > increment
+  // Early branch is already registered in ID, so no combinational loop here
+  when(io.earlyBranchTaken) {
+    // Early branch from ID (BEQ/BNE with no hazard)
+    programCounter := io.earlyBranchTarget
+  }.elsewhen(io.lateBranchTaken) {
+    // Late branch from EX (BGE/BLT/jumps or BEQ/BNE with hazard)
+    programCounter := io.lateBranchTarget
+  }.elsewhen(io.stallPipeline) {
+    // Stall: hold current PC
+    programCounter := programCounter
+  }.otherwise {
+    // Normal: increment by 4
+    programCounter := programCounter + 4.U
+  }
   
   io.currentPC := programCounter
   IMEM.io.instructionAddress := programCounter
@@ -51,8 +70,11 @@ class InstructionFetch extends MultiIOModule {
   val fetchedInstr = Wire(new Instruction)
   fetchedInstr := IMEM.io.instruction.asTypeOf(new Instruction)
   
-  // Insert NOP if branch was taken in previous cycle
-  io.instruction := Mux(branchTakenPrev, Instruction.NOP, fetchedInstr)
+  // Insert NOP if:
+  // - Early branch taken (already registered, so check directly)
+  // - Late branch was taken in previous cycle
+  val insertNOP = io.earlyBranchTaken || lateBranchPrev
+  io.instruction := Mux(insertNOP, Instruction.NOP, fetchedInstr)
 
   /**
     * Setup. You should not change this code.

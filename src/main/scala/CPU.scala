@@ -6,10 +6,11 @@ import chisel3.experimental.MultiIOModule
 import chisel3.experimental._
 
 /**
- * Five-Stage Pipelined CPU
+ * Five-Stage Pipelined CPU with Fast Branch Handling
  * Stages: IF -> ID -> EX -> MEM -> WB
  * Handles data hazards via forwarding and stalling
  * Handles control hazards via flushing
+ * Optimization: BEQ/BNE resolved in ID stage (fast branch handling)
  */
 class CPU extends MultiIOModule {
 
@@ -52,15 +53,37 @@ class CPU extends MultiIOModule {
   testHarness.memUpdates := memStage.testHarness.testUpdates
   testHarness.currentPC  := ifStage.testHarness.PC
 
+  // ========== IF Stage Connections ==========
+  // Early branch from ID stage (BEQ/BNE without hazard) - already registered in ID
+  ifStage.io.earlyBranchTaken := idStage.io.earlyBranchTaken
+  ifStage.io.earlyBranchTarget := idStage.io.earlyBranchTarget
+  
+  // Late branch from EX stage (other branches and jumps)
+  ifStage.io.lateBranchTaken := exMemBarrier.takeBranchOut
+  ifStage.io.lateBranchTarget := exMemBarrier.branchTargetOut
+  
+  // Stall control
+  ifStage.io.stallPipeline := exStage.io.stallRequired
+
   // ========== IF/ID Barrier Connections ==========
   ifIdBarrier.pcIn          := ifStage.io.currentPC
   ifIdBarrier.instrIn       := ifStage.io.instruction
   ifIdBarrier.stallPipeline := exStage.io.stallRequired
+  // Only flush on late branch (early branch is handled by IF stage directly)
   ifIdBarrier.flushPipeline := exMemBarrier.takeBranchOut
 
   // ========== ID Stage Connections ==========
   idStage.io.pcIn        := ifIdBarrier.pcOut
   idStage.io.instruction := ifIdBarrier.instrOut
+  
+  // Write-back connections (from WB stage)
+  idStage.io.wbData      := memWbBarrier.wbDataOut
+  idStage.io.regWriteIn  := memWbBarrier.regWriteOut
+  idStage.io.destRegIn   := memWbBarrier.destRegOut
+  
+  // Hazard detection inputs for fast branch handling
+  idStage.io.exDestReg   := idExBarrier.destRegOut
+  idStage.io.memDestReg  := exMemBarrier.destRegOut
 
   // ========== ID/EX Barrier Connections ==========
   idExBarrier.pcIn          := ifIdBarrier.pcOut
@@ -79,8 +102,11 @@ class CPU extends MultiIOModule {
   idExBarrier.sourceReg2In  := idStage.io.sourceReg2
   idExBarrier.regWriteIn    := idStage.io.regWriteOut
   idExBarrier.destRegIn     := idStage.io.destRegOut
+  idExBarrier.isEarlyBranchIn := idStage.io.isEarlyBranch
   idExBarrier.stallPipeline := exStage.io.stallRequired
-  idExBarrier.flushPipeline := exMemBarrier.takeBranchOut
+  // Flush on early or late branch
+  // Early branch signal is registered, so no combinational loop
+  idExBarrier.flushPipeline := idStage.io.earlyBranchTaken || exMemBarrier.takeBranchOut
 
   // ========== EX Stage Connections ==========
   exStage.io.pcIn           := idExBarrier.pcOut
@@ -88,6 +114,7 @@ class CPU extends MultiIOModule {
   exStage.io.jumpSignal     := idExBarrier.jumpOut
   exStage.io.branchSignal   := idExBarrier.branchOut
   exStage.io.branchType     := idExBarrier.branchTypeOut
+  exStage.io.isEarlyBranch  := idExBarrier.isEarlyBranchOut
   exStage.io.op1Selector    := idExBarrier.op1SelOut
   exStage.io.op2Selector    := idExBarrier.op2SelOut
   exStage.io.regData1       := idExBarrier.regData1Out
@@ -115,11 +142,6 @@ class CPU extends MultiIOModule {
   exMemBarrier.destRegIn      := idExBarrier.destRegOut
   exMemBarrier.stallPipeline  := exStage.io.stallRequired
 
-  // ========== IF Stage Branch Control ==========
-  ifStage.io.takeBranch   := exMemBarrier.takeBranchOut
-  ifStage.io.branchTarget := exMemBarrier.branchTargetOut
-  ifStage.io.stallPipeline := exStage.io.stallRequired
-
   // ========== MEM Stage Connections ==========
   memStage.io.memWriteEn   := exMemBarrier.memWriteOut
   memStage.io.memReadEn    := exMemBarrier.memReadOut
@@ -130,9 +152,4 @@ class CPU extends MultiIOModule {
   memWbBarrier.wbDataIn  := memStage.io.wbDataOut
   memWbBarrier.regWriteIn := exMemBarrier.regWriteOut
   memWbBarrier.destRegIn  := exMemBarrier.destRegOut
-
-  // ========== ID Stage Write-Back Connections ==========
-  idStage.io.wbData      := memWbBarrier.wbDataOut
-  idStage.io.regWriteIn  := memWbBarrier.regWriteOut
-  idStage.io.destRegIn   := memWbBarrier.destRegOut
 }

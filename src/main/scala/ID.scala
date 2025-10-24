@@ -4,8 +4,9 @@ import chisel3.util.{ BitPat, MuxCase, MuxLookup }
 import chisel3.experimental.MultiIOModule
 
 /**
- * Instruction Decode (ID) Stage
+ * Instruction Decode (ID) Stage with Fast Branch Handling
  * Decodes instructions, reads registers, generates immediates
+ * Resolves BEQ/BNE branches early (in ID instead of EX) when no data hazard
  */
 class InstructionDecode extends MultiIOModule {
 
@@ -46,6 +47,15 @@ class InstructionDecode extends MultiIOModule {
       val regWriteIn     = Input(Bool())       // Register write enable (from WB)
       val destRegOut     = Output(UInt(32.W))  // Destination register (to next stage)
       val destRegIn      = Input(UInt(32.W))   // Destination register (from WB)
+      
+      // Fast branch handling outputs (registered to avoid combinational loop)
+      val earlyBranchTaken  = Output(Bool())      // Branch resolved in ID (delayed by 1 cycle)
+      val earlyBranchTarget = Output(UInt(32.W))  // Target address
+      val isEarlyBranch     = Output(Bool())      // This is a BEQ/BNE
+      
+      // Hazard detection inputs (from later stages)
+      val exDestReg      = Input(UInt(32.W))   // Destination in EX stage
+      val memDestReg     = Input(UInt(32.W))   // Destination in MEM stage
     }
   )
 
@@ -80,8 +90,10 @@ class InstructionDecode extends MultiIOModule {
   registers.io.writeData    := io.wbData
 
   // Internal forwarding for same-cycle write-read
-  val forwardRs1 = (io.instruction.registerRs1 === io.destRegIn) && (io.destRegIn =/= 0.U)
-  val forwardRs2 = (io.instruction.registerRs2 === io.destRegIn) && (io.destRegIn =/= 0.U)
+  val forwardRs1 = (io.instruction.registerRs1 === io.destRegIn) && 
+                   (io.destRegIn =/= 0.U) && io.regWriteIn
+  val forwardRs2 = (io.instruction.registerRs2 === io.destRegIn) && 
+                   (io.destRegIn =/= 0.U) && io.regWriteIn
   
   io.regData1 := Mux(forwardRs1, io.wbData, registers.io.readData1)
   io.op1Selector := decoder.op1Select
@@ -103,4 +115,56 @@ class InstructionDecode extends MultiIOModule {
   ))
 
   io.immediate := rawImmediate.pad(32).asUInt
+
+  // ========== FAST BRANCH HANDLING ==========
+  
+  // Identify BEQ and BNE (simple equality branches)
+  val isBEQ = decoder.branchType === branchType.beq
+  val isBNE = decoder.branchType === branchType.neq
+  val isSimpleBranch = isBEQ || isBNE
+  
+  // Check for data hazards on branch operands
+  // Hazard exists if rs1 or rs2 matches a destination in EX or MEM
+  val rs1HasHazard = (io.instruction.registerRs1 =/= 0.U) && 
+                     ((io.instruction.registerRs1 === io.exDestReg) ||
+                      (io.instruction.registerRs1 === io.memDestReg))
+                      
+  val rs2HasHazard = (io.instruction.registerRs2 =/= 0.U) && 
+                     ((io.instruction.registerRs2 === io.exDestReg) ||
+                      (io.instruction.registerRs2 === io.memDestReg))
+  
+  val hasDataHazard = rs1HasHazard || rs2HasHazard
+  
+  // Can only resolve early if:
+  // 1. It's a simple branch (BEQ or BNE)
+  // 2. It's actually a branch instruction
+  // 3. No data hazards on the operands
+  val canResolveEarly = isSimpleBranch && decoder.controlSignals.branch && !hasDataHazard
+  
+  // Evaluate branch condition
+  val branchCondition = Wire(Bool())
+  when(isBEQ) {
+    branchCondition := io.regData1 === io.regData2
+  }.elsewhen(isBNE) {
+    branchCondition := io.regData1 =/= io.regData2
+  }.otherwise {
+    branchCondition := false.B
+  }
+  
+  // Calculate branch target (PC + immediate)
+  val branchTarget = io.pcIn + io.immediate
+  
+  // The early branch signal goes through a register before affecting the pipeline
+  val earlyBranchTakenReg = RegInit(false.B)
+  val earlyBranchTargetReg = RegInit(0.U(32.W))
+  val isEarlyBranchReg = RegInit(false.B)
+  
+  earlyBranchTakenReg := canResolveEarly && branchCondition && decoder.controlSignals.branch
+  earlyBranchTargetReg := branchTarget
+  isEarlyBranchReg := canResolveEarly
+  
+  // Output registered signals
+  io.earlyBranchTaken := earlyBranchTakenReg
+  io.earlyBranchTarget := earlyBranchTargetReg
+  io.isEarlyBranch := isEarlyBranchReg
 }

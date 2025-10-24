@@ -3,9 +3,10 @@ import chisel3._
 import chisel3.experimental.MultiIOModule
 
 /**
- * ID/EX Pipeline Barrier
+ * ID/EX Pipeline Barrier with Fast Branch Handling support
  * Separates Instruction Decode from Execute stage
  * Handles stalls and flushes for all control/data signals
+ * Passes early branch information through the pipeline
  */
 class IDBarrier extends MultiIOModule {
   val io = IO(
@@ -56,6 +57,10 @@ class IDBarrier extends MultiIOModule {
 
       val destRegIn    = Input(UInt(32.W))
       val destRegOut   = Output(UInt(32.W))
+      
+      // Fast branch handling signals
+      val isEarlyBranchIn  = Input(Bool())
+      val isEarlyBranchOut = Output(Bool())
 
       val stallPipeline = Input(Bool())  // Hold values
       val flushPipeline = Input(Bool())  // Insert bubble
@@ -135,4 +140,9 @@ class IDBarrier extends MultiIOModule {
   val storedDestReg = RegInit(0.U(32.W))
   storedDestReg := Mux(io.stallPipeline, storedDestReg, io.destRegIn)
   io.destRegOut := Mux(io.flushPipeline, 0.U, storedDestReg)
+  
+  // Early branch signal barrier
+  val storedIsEarlyBranch = RegInit(false.B)
+  storedIsEarlyBranch := Mux(io.stallPipeline, storedIsEarlyBranch, io.isEarlyBranchIn)
+  io.isEarlyBranchOut := Mux(io.flushPipeline, false.B, storedIsEarlyBranch)
 }
