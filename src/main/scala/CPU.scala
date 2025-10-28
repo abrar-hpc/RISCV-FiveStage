@@ -6,11 +6,11 @@ import chisel3.experimental.MultiIOModule
 import chisel3.experimental._
 
 /**
- * Five-Stage Pipelined CPU with Fast Branch Handling
+ * Five-Stage Pipelined CPU with FULL Fast Branch Handling
  * Stages: IF -> ID -> EX -> MEM -> WB
  * Handles data hazards via forwarding and stalling
  * Handles control hazards via flushing
- * Optimization: BEQ/BNE resolved in ID stage (fast branch handling)
+ * Optimization: BEQ/BNE resolved in ID stage with forwarding from EX/MEM/WB
  */
 class CPU extends MultiIOModule {
 
@@ -54,11 +54,11 @@ class CPU extends MultiIOModule {
   testHarness.currentPC  := ifStage.testHarness.PC
 
   // ========== IF Stage Connections ==========
-  // Early branch from ID stage (BEQ/BNE without hazard) - already registered in ID
+  // Early branch from ID stage (BEQ/BNE with forwarding)
   ifStage.io.earlyBranchTaken := idStage.io.earlyBranchTaken
   ifStage.io.earlyBranchTarget := idStage.io.earlyBranchTarget
   
-  // Late branch from EX stage (other branches and jumps)
+  // Late branch from EX stage (other branches, jumps, or BEQ/BNE with load-use)
   ifStage.io.lateBranchTaken := exMemBarrier.takeBranchOut
   ifStage.io.lateBranchTarget := exMemBarrier.branchTargetOut
   
@@ -69,7 +69,7 @@ class CPU extends MultiIOModule {
   ifIdBarrier.pcIn          := ifStage.io.currentPC
   ifIdBarrier.instrIn       := ifStage.io.instruction
   ifIdBarrier.stallPipeline := exStage.io.stallRequired
-  // Only flush on late branch (early branch is handled by IF stage directly)
+  // Only flush on late branch (early branch handled by IF directly)
   ifIdBarrier.flushPipeline := exMemBarrier.takeBranchOut
 
   // ========== ID Stage Connections ==========
@@ -81,9 +81,19 @@ class CPU extends MultiIOModule {
   idStage.io.regWriteIn  := memWbBarrier.regWriteOut
   idStage.io.destRegIn   := memWbBarrier.destRegOut
   
-  // Hazard detection inputs for fast branch handling
-  idStage.io.exDestReg   := idExBarrier.destRegOut
-  idStage.io.memDestReg  := exMemBarrier.destRegOut
+  // ===== FORWARDING PATHS TO ID STAGE =====
+  // These allow ID to forward values when resolving early branches
+  
+  // Forward from EX stage (EX/MEM barrier)
+  idStage.io.exAluResult := exMemBarrier.aluResultOut
+  idStage.io.exDestReg   := exMemBarrier.destRegOut
+  idStage.io.exRegWrite  := exMemBarrier.regWriteOut
+  idStage.io.exMemRead   := exMemBarrier.memReadOut  // For load-use detection
+  
+  // Forward from MEM stage (MEM/WB barrier)
+  idStage.io.memWbData   := memWbBarrier.wbDataOut
+  idStage.io.memDestReg  := memWbBarrier.destRegOut
+  idStage.io.memRegWrite := memWbBarrier.regWriteOut
 
   // ========== ID/EX Barrier Connections ==========
   idExBarrier.pcIn          := ifIdBarrier.pcOut
@@ -104,8 +114,7 @@ class CPU extends MultiIOModule {
   idExBarrier.destRegIn     := idStage.io.destRegOut
   idExBarrier.isEarlyBranchIn := idStage.io.isEarlyBranch
   idExBarrier.stallPipeline := exStage.io.stallRequired
-  // DON'T flush IDBarrier on early branch - the branch instruction itself is in ID!
-  // Only flush on late branch from EX
+  // Don't flush IDBarrier on early branch - the branch instruction is in ID!
   idExBarrier.flushPipeline := exMemBarrier.takeBranchOut
 
   // ========== EX Stage Connections ==========
@@ -125,7 +134,7 @@ class CPU extends MultiIOModule {
   exStage.io.memWriteSig    := idExBarrier.memWriteOut
   exStage.io.loadInProgress := memStage.io.loadInProgress
 
-  // Forwarding from later stages
+  // Forwarding from later stages to EX
   exStage.io.destRegMEM := exMemBarrier.destRegOut
   exStage.io.valueMEM   := exMemBarrier.aluResultOut
   exStage.io.destRegWB  := memWbBarrier.destRegOut
