@@ -1,0 +1,4608 @@
+$date
+2025-09-09T12:11+0000
+$end
+$version
+0.2
+$end
+$comment
+
+$end
+$timescale 1ns  $end
+$scope module Tile $end
+ $var wire 1 / io_regsWriteEnable $end
+ $var wire 32 2 io_regsReadData $end
+ $var wire 32 ? io_IMEMAddress $end
+ $var wire 1 Q io_regsDeviceWriteEnable $end
+ $var wire 32 r io_DMEMAddress $end
+ $var wire 32 "@ io_DMEMWriteData $end
+ $var wire 1 "D CPU $end
+ $var wire 32 "I io_regsDeviceWriteData $end
+ $var wire 5 "K io_regsDeviceWriteAddress $end
+ $var wire 1 "\ clock $end
+ $var wire 32 "e io_currentPC $end
+ $var wire 5 "g io_regsAddress $end
+ $var wire 1 "x io_DMEMWriteEnable $end
+ $var wire 32 "z io_memDeviceWriteAddress $end
+ $var wire 32 #, io_IMEMWriteData $end
+ $var wire 32 #. io_memDeviceWriteData $end
+ $var wire 32 #I io_DMEMReadData $end
+ $var wire 1 #N reset $end
+ $var wire 1 #W io_setup $end
+ $var wire 1 #` io_memDeviceWriteEnable $end
+ $var wire 32 #o io_regsWriteData $end
+  $scope module CPU.MEMBarrier $end
+  $upscope $end
+  $scope module CPU.EX $end
+  $upscope $end
+  $scope module CPU.EXBarrier $end
+  $upscope $end
+  $scope module CPU.MEM $end
+  $upscope $end
+  $scope module CPU.IDBarrier $end
+  $upscope $end
+  $scope module CPU.ID.decoder $end
+  $upscope $end
+  $scope module CPU.ID $end
+  $upscope $end
+  $scope module CPU.ID.registers $end
+  $upscope $end
+  $scope module CPU.IFBarrier $end
+  $upscope $end
+  $scope module CPU.IF $end
+  $upscope $end
+  $scope module CPU.IF.IMEM $end
+  $upscope $end
+  $scope module CPU.MEM.DMEM $end
+  $upscope $end
+  $scope module CPU.EX.alu $end
+  $upscope $end
+  $scope module CPU $end
+   $var wire 1 % IDBarrier $end
+   $var wire 32 . testHarness_setupSignals_IMEMsignals_address $end
+   $var wire 32 3 testHarness_setupSignals_IMEMsignals_instruction $end
+   $var wire 1 = testHarness_regUpdates_writeEnable $end
+   $var wire 1 W ID $end
+   $var wire 1 k testHarness_memUpdates_writeEnable $end
+   $var wire 32 z testHarness_regUpdates_writeData $end
+   $var wire 5 } testHarness_regUpdates_writeAddress $end
+   $var wire 5 ~ testHarness_setupSignals_registerSignals_readAddress $end
+   $var wire 32 "" testHarness_testReadouts_registerRead $end
+   $var wire 32 "* testHarness_currentPC $end
+   $var wire 1 "/ IF $end
+   $var wire 32 "A testHarness_memUpdates_writeAddress $end
+   $var wire 1 "E IFBarrier $end
+   $var wire 1 "F testHarness_setupSignals_DMEMsignals_setup $end
+   $var wire 32 "O testHarness_testReadouts_DMEMread $end
+   $var wire 32 "R testHarness_setupSignals_DMEMsignals_dataIn $end
+   $var wire 1 "W testHarness_setupSignals_IMEMsignals_setup $end
+   $var wire 1 "s clock $end
+   $var wire 32 "v testHarness_setupSignals_DMEMsignals_dataAddress $end
+   $var wire 1 "} testHarness_setupSignals_registerSignals_setup $end
+   $var wire 1 #" MEM $end
+   $var wire 1 #0 testHarness_setupSignals_registerSignals_writeEnable $end
+   $var wire 1 #1 EXBarrier $end
+   $var wire 1 #H EX $end
+   $var wire 32 #] testHarness_memUpdates_writeData $end
+   $var wire 32 #h testHarness_setupSignals_registerSignals_writeData $end
+   $var wire 1 #m MEMBarrier $end
+   $var wire 1 #n reset $end
+   $var wire 1 #p testHarness_setupSignals_DMEMsignals_writeEnable $end
+    $scope module ID $end
+     $var wire 1 ! testHarness_registerSetup_writeEnable $end
+     $var wire 4 $ io_aluOp $end
+     $var wire 32 8 io_writeData $end
+     $var wire 32 J io_writeBack_writeData $end
+     $var wire 32 T testHarness_registerPeek $end
+     $var wire 1 a decoder $end
+     $var wire 5 f io_rd $end
+     $var wire 1 i testHarness_testUpdates_writeEnable $end
+     $var wire 32 m io_instruction_instruction $end
+     $var wire 32 n immediate $end
+     $var wire 32 q testHarness_registerSetup_writeData $end
+     $var wire 1 w io_writeBack_writeEnable $end
+     $var wire 5 | testHarness_testUpdates_writeAddress $end
+     $var wire 32 "[ io_op2 $end
+     $var wire 1 "` io_memRead $end
+     $var wire 5 "d testHarness_registerSetup_readAddress $end
+     $var wire 1 "k registers $end
+     $var wire 1 "n io_regWrite $end
+     $var wire 5 #< io_writeBack_writeAddress $end
+     $var wire 1 #X io_memWrite $end
+     $var wire 1 #Z testHarness_registerSetup_setup $end
+     $var wire 32 #\ testHarness_testUpdates_writeData $end
+     $var wire 1 #d clock $end
+     $var wire 32 #f io_op1 $end
+      $scope module registers $end
+       $var wire 1 ( testHarness_testUpdates_writeEnable $end
+       $var wire 1 * testHarness_setup_setup $end
+       $var wire 32 1 testHarness_testUpdates_writeData $end
+       $var wire 5 4 readAddress1 $end
+       $var wire 1 7 clock $end
+       $var wire 32 : io_readData1 $end
+       $var wire 32 < registerFile $end
+       $var wire 1 E testHarness_setup_writeEnable $end
+       $var wire 1 ^ writeEnable $end
+       $var wire 5 h io_readAddress1 $end
+       $var wire 5 "! testHarness_testUpdates_writeAddress $end
+       $var wire 1 "0 io_writeEnable $end
+       $var wire 32 "J testHarness_setup_writeData $end
+       $var wire 32 "] io_writeData $end
+       $var wire 5 "| testHarness_setup_readAddress $end
+       $var wire 32 #% io_readData2 $end
+       $var wire 5 #( writeAddress $end
+       $var wire 5 #9 io_writeAddress $end
+       $var wire 5 #; io_readAddress2 $end
+        $scope module registerFile $end
+          $scope module _T_33 $end
+           $var wire 1 # en $end
+           $var wire 1 + pipeline_valid_0 $end
+           $var wire 1 6 clk $end
+           $var wire 5 "' pipeline_addr_0 $end
+           $var wire 1 ". mask $end
+           $var wire 1 "Q valid $end
+           $var wire 5 "y addr $end
+           $var wire 32 #3 pipeline_data_0 $end
+           $var wire 32 #_ data $end
+          $upscope $end
+          $scope module _T_41 $end
+           $var wire 32 _ data $end
+           $var wire 1 "% en $end
+           $var wire 1 "j clk $end
+           $var wire 5 #T addr $end
+          $upscope $end
+          $scope module _T_38 $end
+           $var wire 1 j clk $end
+           $var wire 1 "M en $end
+           $var wire 5 "c addr $end
+           $var wire 32 #O data $end
+          $upscope $end
+        $upscope $end
+      $upscope $end
+      $scope module decoder $end
+       $var wire 3 ' io_immType $end
+       $var wire 1 F io_op2Select $end
+       $var wire 1 V io_controlSignals_regWrite $end
+       $var wire 32 s io_instruction_instruction $end
+       $var wire 1 { decodedControlSignals_1 $end
+       $var wire 1 "9 io_controlSignals_memWrite $end
+       $var wire 4 "< io_ALUop $end
+       $var wire 1 "S io_controlSignals_memRead $end
+       $var wire 1 "U io_op1Select $end
+      $upscope $end
+    $upscope $end
+    $scope module MEM $end
+     $var wire 5 B io_rd $end
+     $var wire 1 I DMEM $end
+     $var wire 32 R testHarness_testUpdates_writeAddress $end
+     $var wire 1 ` io_regWrite $end
+     $var wire 1 d reset $end
+     $var wire 5 l rdReg $end
+     $var wire 1 ", regWriteReg $end
+     $var wire 32 "- testHarness_DMEMsetup_dataAddress $end
+     $var wire 1 "2 io_memRead $end
+     $var wire 32 "7 io_aluResult $end
+     $var wire 1 "B io_memWrite $end
+     $var wire 5 "V io_rdOut $end
+     $var wire 1 "t testHarness_testUpdates_writeEnable $end
+     $var wire 1 #! testHarness_DMEMsetup_writeEnable $end
+     $var wire 32 #* testHarness_DMEMpeek $end
+     $var wire 32 #4 io_storeData $end
+     $var wire 1 #: memReadReg $end
+     $var wire 1 #> io_regWriteOut $end
+     $var wire 32 #? aluResultReg $end
+     $var wire 1 #K testHarness_DMEMsetup_setup $end
+     $var wire 32 #R testHarness_testUpdates_writeData $end
+     $var wire 1 #[ clock $end
+     $var wire 32 #j testHarness_DMEMsetup_dataIn $end
+     $var wire 32 #k io_writeData $end
+      $scope module DMEM $end
+       $var wire 32 ) testHarness_testUpdates_writeData $end
+       $var wire 1 - _GEN_6 $end
+       $var wire 12 5 data__T_24_addr_pipe_0 $end
+       $var wire 1 C testHarness_testUpdates_writeEnable $end
+       $var wire 32 L testHarness_setup_dataAddress $end
+       $var wire 12 M io_dataAddress $end
+       $var wire 32 X testHarness_testUpdates_writeAddress $end
+       $var wire 32 o addressSource $end
+       $var wire 32 v data $end
+       $var wire 1 "G io_writeEnable $end
+       $var wire 1 "u testHarness_setup_writeEnable $end
+       $var wire 1 "w testHarness_setup_setup $end
+       $var wire 1 #7 clock $end
+       $var wire 32 #M testHarness_setup_dataIn $end
+       $var wire 32 #Y io_dataIn $end
+       $var wire 32 #b io_dataOut $end
+        $scope module data $end
+          $scope module _T_26 $end
+           $var wire 1 " clk $end
+           $var wire 12 e addr $end
+           $var wire 32 p pipeline_data_0 $end
+           $var wire 1 "C pipeline_valid_0 $end
+           $var wire 32 "N data $end
+           $var wire 1 #2 en $end
+           $var wire 12 #@ pipeline_addr_0 $end
+           $var wire 1 #P valid $end
+           $var wire 1 #e mask $end
+          $upscope $end
+          $scope module _T_24 $end
+           $var wire 32 A data $end
+           $var wire 1 "^ clk $end
+           $var wire 1 #5 en $end
+           $var wire 12 #E addr $end
+          $upscope $end
+        $upscope $end
+      $upscope $end
+    $upscope $end
+    $scope module IF $end
+     $var wire 1 & testHarness_IMEMsetup_setup $end
+     $var wire 1 K IMEM $end
+     $var wire 32 Z testHarness_IMEMsetup_instruction $end
+     $var wire 32 "# PC $end
+     $var wire 1 ": clock $end
+     $var wire 32 "= testHarness_PC $end
+     $var wire 1 #' reset $end
+     $var wire 32 #/ testHarness_IMEMsetup_address $end
+     $var wire 32 #V io_instruction_instruction $end
+     $var wire 32 #l _GEN_0 $end
+      $scope module IMEM $end
+       $var wire 32 > testHarness_setupSignals_instruction $end
+       $var wire 12 H instructions__T_20_addr_pipe_0 $end
+       $var wire 1 y clock $end
+       $var wire 32 "L testHarness_setupSignals_address $end
+       $var wire 1 "X _GEN_4 $end
+       $var wire 32 "f io_instruction $end
+       $var wire 1 "{ testHarness_setupSignals_setup $end
+       $var wire 32 #B addressSource $end
+       $var wire 32 #Q testHarness_requestedAddress $end
+       $var wire 32 #c io_instructionAddress $end
+       $var wire 32 #i instructions $end
+        $scope module instructions $end
+          $scope module _T_18 $end
+           $var wire 1 , valid $end
+           $var wire 1 ; mask $end
+           $var wire 1 b pipeline_valid_0 $end
+           $var wire 12 "( addr $end
+           $var wire 1 "+ clk $end
+           $var wire 32 "i data $end
+           $var wire 12 "l pipeline_addr_0 $end
+           $var wire 32 #U pipeline_data_0 $end
+           $var wire 1 #g en $end
+          $upscope $end
+          $scope module _T_20 $end
+           $var wire 1 t en $end
+           $var wire 12 "H addr $end
+           $var wire 1 "h clk $end
+           $var wire 32 #- data $end
+          $upscope $end
+        $upscope $end
+      $upscope $end
+    $upscope $end
+    $scope module IDBarrier $end
+     $var wire 5 0 io_rdOut $end
+     $var wire 32 D io_op1Out $end
+     $var wire 32 N io_op2In $end
+     $var wire 4 [ io_aluOpOut $end
+     $var wire 32 ] io_writeDataIn $end
+     $var wire 1 x reset $end
+     $var wire 1 "4 io_memReadOut $end
+     $var wire 1 "8 io_memWriteOut $end
+     $var wire 1 "? io_regWriteOut $end
+     $var wire 32 "T io_op1In $end
+     $var wire 5 "Y io_rdIn $end
+     $var wire 1 "a io_regWriteIn $end
+     $var wire 32 "b io_writeDataOut $end
+     $var wire 32 "q io_op2Out $end
+     $var wire 4 ## io_aluOpIn $end
+     $var wire 1 #G io_memWriteIn $end
+     $var wire 1 #a io_memReadIn $end
+     $var wire 1 #q clock $end
+    $upscope $end
+    $scope module EX $end
+     $var wire 5 @ io_rd $end
+     $var wire 1 G io_memWriteIn $end
+     $var wire 1 \ io_memReadIn $end
+     $var wire 32 "$ io_op2 $end
+     $var wire 4 "& io_aluOp $end
+     $var wire 5 "1 io_rdOut $end
+     $var wire 32 "; io_writeDataIn $end
+     $var wire 32 "~ io_op1 $end
+     $var wire 32 #& io_aluResult $end
+     $var wire 1 #) io_memReadOut $end
+     $var wire 1 #+ alu $end
+     $var wire 1 #6 io_memWriteOut $end
+     $var wire 1 #A io_regWriteOut $end
+     $var wire 1 #L io_regWriteIn $end
+     $var wire 32 #^ io_writeDataOut $end
+      $scope module alu $end
+       $var wire 32 9 io_op1 $end
+       $var wire 32 g io_result $end
+       $var wire 4 "m io_aluOp $end
+       $var wire 63 "p _GEN_0 $end
+       $var wire 32 #$ io_op2 $end
+      $upscope $end
+    $upscope $end
+    $scope module EXBarrier $end
+     $var wire 1 O clock $end
+     $var wire 32 U io_aluResultOut $end
+     $var wire 32 u io_writeDataOut $end
+     $var wire 5 "3 io_rdOut $end
+     $var wire 1 "5 io_regWriteIn $end
+     $var wire 1 "6 io_memReadOut $end
+     $var wire 32 "> io_writeDataIn $end
+     $var wire 1 "Z io_memReadIn $end
+     $var wire 5 "o io_rdIn $end
+     $var wire 1 "r reset $end
+     $var wire 1 #8 io_memWriteIn $end
+     $var wire 1 #= io_memWriteOut $end
+     $var wire 32 #D io_aluResultIn $end
+     $var wire 1 #S io_regWriteOut $end
+    $upscope $end
+    $scope module MEMBarrier $end
+     $var wire 32 P io_writeDataIn $end
+     $var wire 1 S reset $end
+     $var wire 32 Y io_writeDataOut $end
+     $var wire 1 c io_regWriteIn $end
+     $var wire 1 "_ io_regWriteOut $end
+     $var wire 5 #C io_rdOut $end
+     $var wire 1 #F clock $end
+     $var wire 5 #J io_rdIn $end
+    $upscope $end
+    $scope module IFBarrier $end
+     $var wire 32 ") io_instructionOut_instruction $end
+     $var wire 32 "P io_instructionIn_instruction $end
+    $upscope $end
+  $upscope $end
+$upscope $end
+$enddefinitions $end
+$dumpvars
+b00000 |
+0=
+b00000000000000000000000000000000 #h
+b00000 "o
+b00000 #;
+b00000000000000000000000000000000 r
+0#1
+b00000000000000000000000000000000 #.
+b00000000000000000000000000000000 "#
+b0000 ##
+0#W
+b00000000000000000000000000000000 "I
+b00000000000000000000000000000000 #*
+1t
+0"r
+0#S
+0a
+1-
+0#!
+0/
+b00000000000000000000000000000000 #o
+b00000000000000000000000000000000 "*
+0"n
+b00000 #<
+b00000000000000000000000000000000 s
+0"Q
+0#2
+b0000 "<
+b00000000000000000000000000000000 A
+0+
+b00000000000000000000000000000000 #k
+b00000000000000000000000000000000 #V
+b00000000000000000000000000000000 #$
+b000000000000 5
+b00000 "Y
+b00000000000000000000000000000000 q
+0#0
+b00000 "'
+b00000000000000000000000000000000 T
+b00000000000000000000000000000000 ?
+0"2
+1#5
+b00000000000000000000000000000000 #i
+0"}
+b000 '
+b00000000000000000000000000000000 m
+0"`
+0#A
+b00000000000000000000000000000000 P
+0"C
+0O
+b000000000000 #@
+b00000000000000000000000000000000 3
+0`
+0"?
+b00000000000000000000000000000000 #D
+b0000 "m
+b00000 "y
+b00000000000000000000000000000000 #j
+0#m
+0#P
+b00000 #(
+b00000000000000000000000000000000 _
+b00000000000000000000000000000000 "v
+b00000000000000000000000000000000 #f
+0#a
+b00000 #9
+0#L
+b00000000000000000000000000000000 p
+b0000 [
+b00000000000000000000000000000000 #4
+0"9
+0"k
+b00000000000000000000000000000000 >
+1;
+0k
+0"_
+b00000000000000000000000000000000 2
+b00000000000000000000000000000000 "f
+1".
+b00000 "|
+0#[
+b00000000000000000000000000000000 .
+b00000 B
+b00000000000000000000000000000000 "b
+0#>
+b00000000000000000000000000000000 #&
+b00000 "g
+0#p
+0"+
+b00000000000000000000000000000000 #?
+0#:
+b00000000000000000000000000000000 "A
+b000000000000000000000000000000000000000000000000000000000000000 "p
+b00000000000000000000000000000000 "$
+b000000000000 H
+0#`
+1#e
+b00000000000000000000000000000000 o
+0"M
+b00000 f
+b00000000000000000000000000000000 #R
+b00000000000000000000000000000000 "q
+b00000 4
+b00000000000000000000000000000000 "i
+b00000000000000000000000000000000 "T
+b00000000000000000000000000000000 "7
+b00000000000000000000000000000000 ""
+0"{
+0j
+b00000000000000000000000000000000 N
+b00000000000000000000000000000000 #c
+0#
+b000000000000 "H
+b00000 0
+b00000000000000000000000000000000 "e
+b00000000000000000000000000000000 "P
+0",
+0#Z
+0#=
+0"G
+0"\
+b00000000000000000000000000000000 L
+0K
+b00000000000000000000000000000000 z
+0y
+0#N
+0\
+0G
+b00000000000000000000000000000000 ]
+b000000000000 "l
+0*
+b00000000000000000000000000000000 #U
+b00000000000000000000000000000000 n
+b00000000000000000000000000000000 Y
+0C
+b00000000000000000000000000000000 <
+0&
+b00000000000000000000000000000000 #Q
+b00000000000000000000000000000000 ">
+b00000 #J
+0#H
+0V
+0#+
+b00000000000000000000000000000000 :
+b00000 @
+0#n
+0"x
+0"F
+b00000 "3
+0#'
+b000000000000 "(
+0x
+0F
+0":
+b00000 h
+b00000 "c
+b000000000000 e
+1"X
+0W
+0%
+0#K
+b00000000000000000000000000000000 "R
+0"U
+0"j
+0#6
+0"8
+b00000000000000000000000000000000 Z
+b00000000000000000000000000000000 #3
+b00000000000000000000000000000000 "=
+06
+0!
+0#d
+0#G
+b00000000000000000000000000000000 #/
+b00000000000000000000000000000000 "N
+b00000 "!
+0"4
+b00000000000000000000000000000000 9
+b0000 $
+b0000 "&
+0"w
+0#X
+0{
+0Q
+0"Z
+0"E
+b00000000000000000000000000000000 J
+0I
+b00000000000000000000000000000000 #_
+b00000000000000000000000000000000 "~
+b00000000000000000000000000000000 #B
+b00000000000000000000000000000000 #-
+b00000000000000000000000000000000 "L
+b00000000000000000000000000000000 #%
+0w
+0b
+0#7
+0E
+b00000000000000000000000000000000 "z
+0(
+0"u
+b00000 #C
+b00000000000000000000000000000000 "]
+b00000000000000000000000000000000 )
+b00000000000000000000000000000000 "@
+0#g
+b00000 #T
+b00000 "V
+b00000000000000000000000000000000 D
+0#F
+0i
+b00000000000000000000000000000000 U
+0#)
+b00000 ~
+b000000000000 #E
+b00000000000000000000000000000000 8
+0"
+b00000000000000000000000000000000 #b
+07
+b00000000000000000000000000000000 #M
+b00000000000000000000000000000000 "O
+0"a
+b00000 "1
+0"/
+0"D
+b00000000000000000000000000000000 #^
+b00000000000000000000000000000000 #I
+b00000000000000000000000000000000 #,
+0"t
+0c
+0"W
+0#8
+0"B
+0"%
+b00000000000000000000000000000000 #\
+b00000000000000000000000000000000 u
+0"h
+0"S
+b00000000000000000000000000000000 ";
+b00000 l
+b00000000000000000000000000000000 X
+0"6
+b00000 }
+0S
+0d
+b00000000000000000000000000000000 #]
+b00000 "d
+b00000000000000000000000000000000 "J
+b00000000000000000000000000000000 g
+b00000000000000000000000000000000 R
+b00000000000000000000000000000000 "-
+0"0
+0#q
+b00000000000000000000000000000000 #Y
+0"s
+0"^
+b00000000000000000000000000000000 "[
+b00000 "K
+0#"
+b00000000000000000000000000000000 ")
+b00000000000000000000000000000000 1
+b000000000000 M
+0^
+0"5
+0,
+b00000000000000000000000000000000 #l
+b00000000000000000000000000000000 #O
+b00000000000000000000000000000000 v
+$end
+#0
+1d
+b1111 "<
+1x
+1#'
+b1111 ##
+1"r
+1S
+1#n
+b00000000000000000000000000000100 #l
+b1111 $
+1#N
+#1
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#6
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#11
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#16
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#21
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#26
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#31
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#36
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#41
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#46
+0#7
+1#g
+1&
+0"j
+0#q
+1*
+0j
+0#F
+1"{
+1#Z
+07
+b00000000000000000000000010010011 "i
+b00000000000000000000000000010011 m
+b0000 ##
+1,
+b00000000000000000000000000010011 s
+1#W
+0x
+1V
+1"n
+0#N
+0#n
+0#'
+1"w
+0"h
+0#d
+b0000 $
+0"\
+1F
+b00000000000000000000000000010011 "P
+1"F
+b00000000000000000000000010010011 >
+0y
+0"+
+b0000 "<
+0O
+0d
+1#K
+06
+1"}
+b00000000000000000000000010010011 3
+0"s
+b00000000000000000000000000010011 #V
+0"^
+1"a
+b00000000000000000000000000010011 ")
+0":
+1"W
+b00000000000000000000000010010011 Z
+0S
+0"
+0"r
+b00000000000000000000000010010011 #,
+0#[
+b00000000000000000000000000000000 #l
+#51
+16
+1O
+b00000000000000000000000010010011 #-
+1"
+1#q
+1#L
+1j
+1y
+1"5
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"?
+1"+
+b00000000000000000000000010010011 "f
+1"s
+b00000000000000000000000010010011 #U
+1#F
+1b
+1#7
+1#d
+17
+1#A
+#56
+0#7
+0"j
+0#q
+0j
+0#F
+b00000000000000000000000000000100 .
+07
+b00000000000000000000000000000100 #/
+b00000000000000000000000000000100 "L
+b000000000100 "(
+b00000000000000000000000000010011 Z
+0"h
+b00000000000000000000000000000100 #B
+b00000000000000000000000000010011 #,
+0#d
+b00000000000000000000000000010011 >
+0"\
+b00000000000000000000000000010011 "i
+0y
+0"+
+b00000000000000000000000000000100 ?
+0O
+06
+0"s
+0"^
+0":
+0"
+b00000000000000000000000000010011 3
+0#[
+#61
+16
+1O
+1"
+1#q
+1j
+1`
+b000000000100 "l
+1y
+1"h
+b00000000000000000000000000010011 #U
+b00000000000000000000000000010011 "f
+1#[
+1#S
+1"j
+1"^
+1"\
+1":
+1"+
+b00000000000000000000000000010011 #-
+1"s
+b000000000100 H
+1#F
+b000000000100 "H
+1#7
+1#d
+17
+#66
+0#7
+0#d
+b00000000000000000000000000001000 .
+0"j
+0"\
+0#q
+b00000000000000000000000000001000 #B
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+b00000000000000000000000000001000 #/
+0"^
+b00000000000000000000000000001000 "L
+0":
+b00000000000000000000000000001000 ?
+b000000001000 "(
+0"
+0#[
+0"h
+#71
+16
+1O
+b000000001000 "l
+1"
+1#q
+1j
+1y
+1"h
+1c
+b000000001000 H
+1#[
+1#>
+1"^
+1"\
+1":
+1"j
+1"+
+1",
+1"s
+b000000001000 "H
+1#F
+17
+1#7
+1#d
+#76
+0#7
+b000000001100 "(
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+b00000000000000000000000000001100 #/
+0"s
+b00000000000000000000000000001100 ?
+0"^
+b00000000000000000000000000001100 "L
+0":
+b00000000000000000000000000001100 #B
+0"
+b00000000000000000000000000001100 .
+0#[
+0"h
+#81
+16
+1O
+1"0
+b000000001100 "H
+1"
+1#q
+b000000001100 "l
+1j
+1y
+b000000001100 H
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1w
+1#F
+17
+1#d
+1#7
+1"_
+#86
+0#7
+0#d
+0"j
+0"\
+0#q
+b00000000000000000000000000010000 #B
+b00000000000000000000000000010000 ?
+0j
+0#F
+0y
+07
+0"+
+b00000000000000000000000000010000 .
+0O
+06
+b000000010000 "(
+0"s
+0"^
+0":
+b00000000000000000000000000010000 "L
+0"
+b00000000000000000000000000010000 #/
+0#[
+0"h
+#91
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+b000000010000 "l
+1"s
+b000000010000 H
+1#F
+17
+1#d
+1#7
+b000000010000 "H
+#96
+0#7
+0"j
+0#q
+0j
+0#F
+b00000000000000000000000000010100 ?
+07
+b00000000000000001010000100000011 #,
+b00000000000000000000000000010100 "L
+b00000000000000000000000000010100 #/
+0"h
+0#d
+b000000010100 "(
+0"\
+b00000000000000001010000100000011 3
+0y
+0"+
+b00000000000000000000000000010100 #B
+b00000000000000001010000100000011 Z
+0O
+06
+0"s
+0"^
+0":
+b00000000000000001010000100000011 >
+0"
+b00000000000000000000000000010100 .
+0#[
+b00000000000000001010000100000011 "i
+#101
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+b00000000000000001010000100000011 #-
+b00000000000000001010000100000011 "f
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+b00000000000000001010000100000011 #U
+b000000010100 "l
+b000000010100 H
+1"s
+b000000010100 "H
+1#F
+17
+1#7
+1#d
+#106
+0#7
+0"j
+b00000000000000000000000000011000 #B
+b00000000000000000000000000011000 "L
+0#q
+0j
+0#F
+07
+b00000000000000000000000000011000 #/
+b00000000000000000000000000011000 .
+b00000000000000000000000000011000 ?
+b00000000000000000000000000010011 Z
+b000000011000 "(
+0"h
+b00000000000000000000000000010011 #,
+0#d
+b00000000000000000000000000010011 >
+0"\
+b00000000000000000000000000010011 "i
+0y
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+b00000000000000000000000000010011 3
+0#[
+#111
+16
+1O
+1"
+1#q
+b000000011000 "l
+1j
+1y
+1"h
+b00000000000000000000000000010011 #U
+b000000011000 H
+b00000000000000000000000000010011 "f
+1#[
+1"j
+b000000011000 "H
+1"^
+1"\
+1":
+1"+
+b00000000000000000000000000010011 #-
+1"s
+1#F
+17
+1#7
+1#d
+#116
+0#7
+b00000000000000000000000000011100 "L
+0#d
+0"j
+0"\
+0#q
+b000000011100 "(
+0j
+0#F
+0y
+07
+0"+
+b00000000000000000000000000011100 ?
+b00000000000000000000000000011100 #B
+0O
+06
+b00000000000000000000000000011100 #/
+0"s
+0"^
+0":
+0"
+b00000000000000000000000000011100 .
+0#[
+0"h
+#121
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+b000000011100 H
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+b000000011100 "H
+1#7
+b000000011100 "l
+#126
+0#7
+b00000000000000000000000000100000 #/
+0#d
+0"j
+b00000000000000000000000000100000 ?
+0"\
+0#q
+b00000000000000000000000000100000 "L
+b00000000000000000000000000100000 #B
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+b000000100000 "(
+b00000000000000000000000000100000 .
+0#[
+0"h
+#131
+16
+1O
+1"
+1#q
+b000000100000 "l
+1j
+1y
+1"h
+1#[
+b000000100000 "H
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+b000000100000 H
+1#F
+17
+1#d
+1#7
+#136
+0#7
+0#d
+b00000000000000000000000000100100 "L
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+b00000000000000000000000000100100 #/
+0O
+06
+b00000000000000000000000000100100 ?
+0"s
+b000000100100 "(
+0"^
+b00000000000000000000000000100100 #B
+0":
+0"
+b00000000000000000000000000100100 .
+0#[
+0"h
+#141
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+b000000100100 H
+b000000100100 "l
+b000000100100 "H
+1#F
+17
+1#d
+1#7
+#146
+0#7
+0#d
+b00000000000000000000000000101000 #/
+0"j
+b00000000000000000000000000101000 .
+0"\
+0#q
+b00000000000000000000000000101000 #B
+0j
+0#F
+0y
+07
+0"+
+b00000000000000000000000000101000 "L
+0O
+06
+b00000000000000000000000000101000 ?
+0"s
+0"^
+0":
+0"
+b000000101000 "(
+0#[
+0"h
+#151
+16
+1O
+b000000101000 H
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+b000000101000 "l
+1#F
+b000000101000 "H
+1#d
+1#7
+17
+#156
+0#7
+b00000000000000000000000000101100 "L
+0#d
+b000000101100 "(
+0"j
+b00000000000000000000000000101100 .
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+b00000000000000000000000000101100 #B
+0"
+b00000000000000000000000000101100 ?
+b00000000000000000000000000101100 #/
+0#[
+0"h
+#161
+16
+1O
+b000000101100 "l
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+b000000101100 "H
+1#d
+1#7
+b000000101100 H
+17
+#166
+0#7
+b00000000000000000000000000110000 ?
+0#d
+b00000000000000000000000000110000 #/
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+b00000000000000000000000000110000 "L
+b000000110000 "(
+0":
+b00000000000000000000000000110000 #B
+0"
+b00000000000000000000000000110000 .
+0#[
+0"h
+#171
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+b000000110000 H
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+b000000110000 "l
+1#F
+b000000110000 "H
+1#d
+1#7
+17
+#176
+0#7
+b00000000000000000000000000110100 "L
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+b000000110100 "(
+0y
+07
+0"+
+b00000000000000000000000000110100 .
+0O
+b00000000000000000000000000110100 #/
+06
+b00000000000000000000000000110100 ?
+0"s
+0"^
+0":
+b00000000000000000000000000110100 #B
+0"
+0#[
+0"h
+#181
+16
+1O
+b000000110100 "H
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+b000000110100 H
+1"s
+b000000110100 "l
+1#F
+17
+1#d
+1#7
+#186
+0#7
+b00000000000000000000000000111000 #/
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+b00000000000000000000000000111000 "L
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+b000000111000 "(
+0"
+b00000000000000000000000000111000 #B
+b00000000000000000000000000111000 .
+b00000000000000000000000000111000 ?
+0#[
+0"h
+#191
+16
+1O
+1"
+1#q
+1j
+1y
+b000000111000 "l
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+b000000111000 "H
+1"s
+b000000111000 H
+1#F
+17
+1#d
+1#7
+#196
+0#7
+1#
+b111111111100 "(
+b01110 #(
+b00000000000000000000000000000000 3
+b01110 "d
+1#0
+0"j
+b00000000000000000000000000000000 Z
+b00000000000000000000111111111100 "L
+0#q
+b01110 }
+b01110 "c
+1i
+0j
+0#F
+1!
+b00000000000000000000000000000000 >
+07
+b01110 ~
+b00000000000000000000111111111100 .
+b00000000000000000000000000000000 "i
+b01110 "!
+1Q
+1"M
+b01110 "g
+b00000000000000000000111111111100 #B
+b00000000000000000000000000000000 #,
+0"h
+1E
+b01110 "K
+1(
+0#d
+0"\
+0y
+0"+
+1=
+0O
+1"Q
+b00000000000000000000111111111100 #/
+06
+b01110 4
+0"s
+b01110 "y
+0"^
+0":
+1^
+b01110 "|
+0"
+b00000000000000000000111111111100 ?
+1/
+b01110 |
+0#[
+#201
+16
+1O
+1"
+1#q
+b111111111100 H
+1j
+1y
+1"h
+1+
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+b111111111100 "H
+b01110 "'
+1"s
+b111111111100 "l
+b00000000000000000000000000000000 "f
+1#F
+b00000000000000000000000000000000 #U
+b00000000000000000000000000000000 #-
+1#7
+1#d
+17
+#206
+0#7
+0"j
+b01010 "g
+0#q
+0j
+0#F
+b01010 #(
+07
+b01010 |
+b01010 "!
+b01010 "K
+0"h
+b01010 "c
+0#d
+b01010 4
+0"\
+b01010 "|
+b01010 "y
+0y
+0"+
+0O
+06
+b01010 "d
+0"s
+0"^
+0":
+b01010 ~
+0"
+b01010 }
+0#[
+#211
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+b01010 "'
+1#7
+#216
+0#7
+b10001 }
+b10001 "c
+0"j
+0#q
+0j
+0#F
+b10001 "|
+b10001 "d
+07
+b10001 |
+b10001 ~
+b10001 "y
+0"h
+0#d
+0"\
+0y
+0"+
+0O
+06
+0"s
+b10001 4
+0"^
+b10001 "g
+0":
+b10001 "K
+0"
+b10001 "!
+b10001 #(
+0#[
+#221
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+b10001 "'
+1"s
+1#F
+17
+1#d
+1#7
+#226
+0#7
+0"Q
+0"j
+0#q
+0"M
+0j
+0#F
+b00000 "K
+b00000 4
+b00000 "!
+07
+0#
+b00000 "y
+b00000 }
+0"h
+0#d
+b00000 "c
+b00000 "g
+0"\
+b00000 "d
+b00000 #(
+0y
+0"+
+b00000 ~
+0O
+06
+b00000 |
+0"s
+0"^
+0":
+b00000 "|
+0"
+0#[
+#231
+16
+1O
+1"
+1#q
+1j
+b00000 "'
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+0+
+1"s
+1#F
+17
+1#d
+1#7
+#236
+0#7
+1#
+0"j
+0#q
+0j
+0#F
+b00100 4
+b00100 "!
+07
+1"M
+b00100 |
+b00100 "d
+0"h
+0#d
+b00100 "y
+0"\
+b00100 "g
+b00100 "c
+b00100 "|
+0y
+0"+
+b00100 ~
+b00100 #(
+0O
+1"Q
+06
+b00100 "K
+0"s
+0"^
+0":
+0"
+b00100 }
+0#[
+#241
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1+
+b00100 "'
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#246
+0#7
+b11000 |
+0"j
+0#q
+0j
+0#F
+07
+b11000 ~
+b11000 #(
+b11000 "!
+b11000 4
+b11000 }
+0"h
+0#d
+0"\
+b11000 "g
+0y
+0"+
+b11000 "c
+0O
+b11000 "|
+06
+b11000 "d
+b11000 "y
+0"s
+0"^
+0":
+b11000 "K
+0"
+0#[
+#251
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+b11000 "'
+1"\
+1":
+1"^
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#256
+0#7
+b00110 4
+b00110 "|
+0"j
+b00110 |
+0#q
+0j
+0#F
+07
+b00110 "y
+b00110 ~
+b00110 "K
+b00110 "c
+b00110 "d
+0"h
+0#d
+b00110 "!
+0"\
+b00110 }
+0y
+0"+
+b00110 #(
+0O
+06
+0"s
+0"^
+0":
+0"
+b00110 "g
+0#[
+#261
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+b00110 "'
+1#F
+17
+1#d
+1#7
+#266
+0#7
+0"j
+0#q
+b10100 "|
+0j
+0#F
+07
+b10100 "c
+b10100 }
+b10100 "K
+b10100 "d
+b10100 ~
+0"h
+b10100 |
+0#d
+0"\
+b10100 "g
+0y
+0"+
+0O
+b10100 "y
+06
+b10100 #(
+0"s
+0"^
+0":
+b10100 "!
+0"
+b10100 4
+0#[
+#271
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+b10100 "'
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#276
+0#7
+0"j
+0#q
+0j
+0#F
+07
+b00111 "g
+b00111 }
+b00111 #(
+b00111 ~
+b00111 "|
+b00111 "y
+0"h
+0#d
+0"\
+b00111 "d
+b00111 "c
+b00111 "!
+0y
+0"+
+0O
+06
+b00111 |
+0"s
+0"^
+b00111 "K
+0":
+0"
+b00111 4
+0#[
+#281
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+b00111 "'
+1"s
+1#F
+17
+1#d
+1#7
+#286
+0#7
+b00001 4
+0"j
+0#q
+0j
+0#F
+07
+b00001 }
+b00001 "!
+b00001 "y
+b00001 "c
+0"h
+0#d
+b00001 "g
+0"\
+b00001 "|
+b00001 #(
+0y
+0"+
+b00001 "K
+0O
+06
+0"s
+0"^
+0":
+b00001 "d
+0"
+b00001 ~
+0#[
+b00001 |
+#291
+16
+1O
+1"
+b00001 "'
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#296
+0#7
+b11011 4
+0"j
+0#q
+b11011 |
+0j
+0#F
+07
+b11011 "g
+b11011 "K
+b11011 ~
+b11011 "d
+b11011 }
+0"h
+b11011 #(
+0#d
+0"\
+b11011 "y
+b11011 "c
+0y
+0"+
+0O
+06
+0"s
+0"^
+0":
+b11011 "!
+0"
+b11011 "|
+0#[
+#301
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+b11011 "'
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#306
+0#7
+b01101 "c
+0"j
+0#q
+b01101 "|
+0j
+0#F
+07
+b01101 "g
+b01101 4
+b01101 |
+b01101 "!
+0"h
+b01101 #(
+0#d
+0"\
+0y
+0"+
+b01101 "d
+0O
+06
+b01101 ~
+0"s
+0"^
+b01101 }
+0":
+b01101 "K
+b01101 "y
+0"
+0#[
+#311
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+b01101 "'
+1#F
+17
+1#d
+1#7
+#316
+0#7
+0"j
+0#q
+0j
+0#F
+07
+b01011 4
+b01011 }
+b01011 "y
+0"h
+0#d
+0"\
+b01011 "c
+b01011 "|
+0y
+0"+
+b01011 "K
+0O
+06
+b01011 #(
+b01011 |
+0"s
+0"^
+b01011 "d
+b01011 "!
+0":
+0"
+b01011 "g
+0#[
+b01011 ~
+#321
+16
+1O
+1"
+1#q
+1j
+b01011 "'
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#326
+0#7
+0"j
+0#q
+0j
+0#F
+07
+b01100 "g
+b01100 4
+b01100 #(
+b01100 "c
+b01100 "y
+b01100 "!
+0"h
+b01100 "d
+0#d
+0"\
+b01100 |
+0y
+0"+
+b01100 "K
+0O
+06
+0"s
+0"^
+0":
+b01100 "|
+b01100 }
+b01100 ~
+0"
+0#[
+#331
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+b01100 "'
+1#F
+17
+1#d
+1#7
+#336
+0#7
+b00011 "y
+0"j
+b00011 |
+0#q
+b00011 "d
+0j
+0#F
+b00011 #(
+07
+b00011 4
+0"h
+0#d
+0"\
+0y
+0"+
+b00011 }
+0O
+06
+0"s
+0"^
+b00011 "K
+0":
+b00011 "|
+b00011 "g
+b00011 "c
+0"
+b00011 "!
+b00011 ~
+0#[
+#341
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+b00011 "'
+#346
+0#7
+b00101 "!
+0"j
+0#q
+b00101 "K
+0j
+0#F
+07
+b00101 ~
+b00101 "|
+b00101 "d
+b00101 }
+0"h
+b00101 #(
+0#d
+0"\
+b00101 "g
+0y
+0"+
+0O
+06
+0"s
+0"^
+0":
+b00101 "c
+b00101 "y
+0"
+b00101 4
+b00101 |
+0#[
+#351
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+b00101 "'
+1"s
+1#F
+17
+1#d
+1#7
+#356
+0#7
+0"j
+b10011 "!
+0#q
+b10011 ~
+b10011 }
+0j
+0#F
+b10011 "y
+07
+b10011 "c
+b10011 "K
+b10011 4
+b10011 #(
+0"h
+0#d
+b10011 "|
+0"\
+b10011 |
+0y
+0"+
+0O
+06
+0"s
+b10011 "d
+0"^
+b10011 "g
+0":
+0"
+0#[
+#361
+16
+1O
+1"
+1#q
+b10011 "'
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#366
+0#7
+0"j
+b10111 "c
+0#q
+0j
+0#F
+b10111 |
+07
+b10111 "g
+b10111 "d
+b10111 ~
+b10111 }
+b10111 "!
+0"h
+0#d
+0"\
+b10111 4
+0y
+0"+
+0O
+06
+b10111 "K
+0"s
+0"^
+b10111 #(
+0":
+b10111 "y
+0"
+b10111 "|
+0#[
+#371
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+b10111 "'
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#376
+0#7
+b01111 4
+b01111 #(
+0"j
+0#q
+b01111 "c
+0j
+0#F
+07
+b01111 "y
+b01111 "!
+b01111 |
+0"h
+b01111 "d
+0#d
+b01111 ~
+0"\
+b01111 "g
+0y
+0"+
+0O
+06
+0"s
+0"^
+b01111 }
+0":
+b01111 "K
+b01111 "|
+0"
+0#[
+#381
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+b01111 "'
+1#F
+17
+1#d
+1#7
+#386
+0#7
+b01000 #(
+0"j
+0#q
+b01000 "|
+b01000 }
+0j
+0#F
+07
+b01000 "g
+b01000 "y
+0"h
+b01000 "K
+0#d
+b01000 ~
+0"\
+0y
+0"+
+0O
+b01000 "c
+b01000 4
+06
+0"s
+0"^
+b01000 "d
+b01000 "!
+0":
+b01000 |
+0"
+0#[
+#391
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+b01000 "'
+1"s
+1#F
+17
+1#d
+1#7
+#396
+0#7
+0"j
+0#q
+0j
+0#F
+b01001 "|
+07
+b01001 "g
+b01001 ~
+b01001 "c
+b01001 }
+b01001 "y
+0"h
+0#d
+b01001 "d
+0"\
+b01001 "K
+b01001 4
+0y
+0"+
+0O
+b01001 #(
+06
+0"s
+0"^
+0":
+b01001 "!
+0"
+b01001 |
+0#[
+#401
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+b01001 "'
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#406
+0#7
+b10101 }
+b10101 "g
+b10101 "|
+b10101 "d
+0"j
+0#q
+0j
+0#F
+07
+b10101 |
+b10101 "K
+b10101 "c
+b10101 "!
+b10101 #(
+0"h
+0#d
+b10101 4
+0"\
+b10101 ~
+0y
+0"+
+0O
+b10101 "y
+06
+0"s
+0"^
+0":
+0"
+0#[
+#411
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+b10101 "'
+1#7
+#416
+0#7
+0"j
+0#q
+b11100 "!
+b11100 "K
+0j
+0#F
+07
+b11100 "|
+b11100 "c
+b11100 4
+b11100 "d
+b11100 |
+b11100 "y
+0"h
+0#d
+b11100 ~
+0"\
+0y
+0"+
+b11100 }
+0O
+b11100 "g
+06
+0"s
+0"^
+0":
+0"
+b11100 #(
+0#[
+#421
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+b11100 "'
+1#7
+#426
+0#7
+0"j
+0#q
+b10000 "g
+0j
+0#F
+b10000 "d
+07
+b10000 "!
+b10000 #(
+b10000 "y
+b10000 "|
+0"h
+b10000 }
+b10000 "K
+0#d
+b10000 |
+0"\
+0y
+0"+
+b10000 4
+0O
+06
+0"s
+0"^
+b10000 "c
+0":
+0"
+b10000 ~
+0#[
+#431
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+b10000 "'
+17
+1#d
+1#7
+#436
+0#7
+b10010 |
+0"j
+0#q
+0j
+0#F
+b10010 "y
+b10010 "d
+07
+b10010 }
+b10010 #(
+0"h
+b10010 "!
+0#d
+0"\
+b10010 4
+b10010 "c
+0y
+0"+
+b10010 "K
+0O
+b10010 "g
+b10010 ~
+06
+b10010 "|
+0"s
+0"^
+0":
+0"
+0#[
+#441
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+b10010 "'
+1"^
+1"\
+1":
+1"j
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#446
+0#7
+b11010 "d
+0"j
+0#q
+0j
+0#F
+07
+b11010 "!
+b11010 "K
+b11010 |
+b11010 "y
+0"h
+0#d
+0"\
+b11010 }
+b11010 4
+0y
+0"+
+b11010 #(
+b11010 "c
+0O
+06
+b11010 "|
+0"s
+b11010 "g
+0"^
+b11010 ~
+0":
+0"
+0#[
+#451
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+b11010 "'
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#456
+0#7
+0"j
+0#q
+b11111 ~
+0j
+0#F
+b11111 4
+07
+b11111 |
+b11111 "y
+b11111 "K
+b11111 }
+0"h
+0#d
+b11111 #(
+0"\
+b11111 "|
+b11111 "d
+0y
+0"+
+b11111 "g
+0O
+06
+0"s
+0"^
+b11111 "!
+0":
+0"
+b11111 "c
+0#[
+#461
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+b11111 "'
+1"s
+1#F
+17
+1#d
+1#7
+#466
+0#7
+0"j
+0#q
+0j
+0#F
+07
+b00010 }
+b00000000000000000000010000000000 #h
+b00010 #(
+b00000000000000000000010000000000 z
+b00000000000000000000010000000000 #o
+b00010 |
+b00010 "K
+b00010 4
+b00000000000000000000010000000000 "J
+0"h
+b00000000000000000000010000000000 q
+0#d
+b00010 "g
+b00010 "d
+b00000000000000000000010000000000 #_
+0"\
+0y
+0"+
+b00000000000000000000010000000000 #\
+0O
+b00010 "!
+06
+b00010 "|
+b00010 "y
+b00000000000000000000010000000000 1
+0"s
+b00010 ~
+0"^
+b00010 "c
+0":
+b00000000000000000000010000000000 "I
+0"
+0#[
+#471
+16
+1O
+1"
+1#q
+b00000000000000000000010000000000 "T
+1j
+b00000000000000000000010000000000 T
+1y
+1"h
+1#[
+b00010 "'
+b00000000000000000000010000000000 #O
+1"j
+b00000000000000000000010000000000 #3
+1"\
+1":
+1"^
+1"+
+b00000000000000000000010000000000 #f
+1"s
+b00000000000000000000010000000000 ""
+b00000000000000000000010000000000 :
+1#F
+b00000000000000000000010000000000 2
+17
+1#d
+1#7
+#476
+0#7
+b00000000000000000000000000000000 ""
+b00000000000000000000000000000000 2
+0"j
+0#q
+b00000000000000000000000000000000 "J
+0j
+0#F
+b11101 ~
+07
+b00000000000000000000000000000000 "I
+b11101 "!
+b00000000000000000000000000000000 #\
+b00000000000000000000000000000000 T
+b11101 "|
+0"h
+0#d
+b00000000000000000000000000000000 #O
+b11101 "g
+b00000000000000000000000000000000 #h
+0"\
+b11101 |
+b11101 4
+b00000000000000000000000000000000 #_
+b00000000000000000000000000000000 q
+b00000000000000000000000000000000 #o
+0y
+0"+
+b11101 }
+b00000000000000000000000000000000 1
+0O
+b00000000000000000000000000000000 z
+06
+b00000000000000000000000000000000 :
+0"s
+0"^
+b00000000000000000000000000000000 "T
+0":
+b11101 "y
+b00000000000000000000000000000000 #f
+0"
+b11101 "K
+b11101 #(
+b11101 "c
+0#[
+b11101 "d
+#481
+16
+1O
+1"
+1#q
+b11101 "'
+1j
+b00000000000000000000000000000000 #3
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#486
+0#7
+0"j
+b11001 4
+0#q
+b11001 }
+0j
+0#F
+07
+b11001 "!
+b11001 "K
+b11001 "g
+0"h
+0#d
+0"\
+b11001 #(
+b11001 |
+0y
+0"+
+b11001 "|
+b11001 ~
+0O
+06
+0"s
+b11001 "d
+0"^
+0":
+b11001 "c
+0"
+b11001 "y
+0#[
+#491
+16
+1O
+1"
+1#q
+b11001 "'
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#496
+0#7
+0"j
+0#q
+0j
+0#F
+b10110 "y
+07
+b10110 4
+b10110 "c
+b10110 "!
+b10110 "g
+0"h
+0#d
+b10110 |
+b10110 "d
+0"\
+b10110 #(
+b10110 "K
+0y
+0"+
+b10110 ~
+0O
+06
+0"s
+0"^
+0":
+b10110 "|
+0"
+b10110 }
+0#[
+#501
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+b10110 "'
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#506
+0#7
+b11110 "y
+b11110 }
+0"j
+0#q
+0j
+0#F
+07
+b11110 |
+b11110 "K
+b11110 "d
+b11110 4
+b11110 ~
+0"h
+0#d
+0"\
+0y
+0"+
+b11110 "|
+b11110 #(
+b11110 "!
+b11110 "c
+0O
+06
+0"s
+0"^
+0":
+0"
+b11110 "g
+0#[
+#511
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+b11110 "'
+1#F
+17
+1#d
+1#7
+#516
+0#7
+0"Q
+0"j
+0#q
+0"M
+0j
+0#F
+b00000 "K
+b00000 4
+b00000 "!
+07
+0#
+0/
+0E
+b00000 "y
+0#0
+b00000 }
+0=
+0"h
+0(
+0#d
+b00000 "c
+b00000 "g
+0"\
+b00000 "d
+b00000 #(
+0y
+0"+
+b00000 ~
+0O
+06
+b00000 |
+0Q
+0"s
+0"^
+0!
+0^
+0":
+b00000 "|
+0"
+0i
+0#[
+#521
+16
+1O
+1"
+1#q
+1j
+b00000 "'
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+0+
+1"s
+1#F
+17
+1#d
+1#7
+#526
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#531
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#536
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#541
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#546
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#551
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#556
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#561
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#566
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#571
+16
+1O
+1"
+1#q
+1j
+1y
+1"h
+1#[
+1"j
+1"^
+1"\
+1":
+1"+
+1"s
+1#F
+17
+1#d
+1#7
+#576
+0#7
+0"a
+0"j
+0#q
+b00000000000000000000000000000000 s
+1i
+0j
+0#F
+07
+0&
+b1111 $
+b000000000000 "(
+0"}
+0#g
+0"F
+0#W
+b00000000000000000000000000000000 #B
+0,
+1Q
+b00000000000000000000000000000000 ")
+b00000000000000000000000000000100 #l
+b00000000000000000000000000000000 "P
+0"{
+0"h
+b1111 "<
+0"w
+1(
+0#d
+0"\
+0*
+b00000000000000000000000000000000 m
+0#Z
+0y
+0"+
+1=
+0V
+0O
+0F
+06
+0"s
+b00000000000000000000000000000000 #V
+0"^
+0#K
+b1111 ##
+0":
+0"n
+1^
+0"
+0"W
+0#[
+#581
+16
+1O
+b00000000000000000000000010010011 #-
+1"
+b1111 "m
+b00000000000000000000000000000100 "e
+b00001 f
+b00000000000000000000000010010011 "P
+1"j
+0b
+1"^
+b0000 ##
+b000000000000 "l
+0"?
+b00000000000000000000000010010011 m
+1V
+1"n
+b000000000100 "(
+b000000000000 H
+0#L
+b00000000000000000000000000001000 #l
+17
+1#d
+b00001 "Y
+b00000000000000000000000000000100 #B
+1#q
+b00000000000000000000000000000100 #c
+b0000 $
+b000000000000 "H
+1j
+1F
+1y
+b00000000000000000000000000000100 "=
+1"h
+0"5
+1#[
+b0000 "<
+b00000000000000000000000000000100 "#
+0#A
+1"\
+1":
+b1111 [
+b00000000000000000000000000000100 #Q
+1"+
+b1111 "&
+b00000000000000000000000010010011 "f
+1"a
+b00000000000000000000000010010011 #V
+1"s
+b00000000000000000000000010010011 s
+b00000000000000000000000000000100 "*
+b00000000000000000000000010010011 ")
+1#F
+1#7
+#586
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#591
+16
+1O
+b00001 0
+b00000 "Y
+1"
+1#L
+b00000000000000000000000000001000 #B
+1"5
+b0000 "&
+b00000000000000000000000000010011 "f
+b00000000000000000000000000001000 "=
+b00001 "1
+b00001 "o
+1"j
+1"^
+1"?
+b00000000000000000000000000010011 m
+b00000000000000000000000000010011 s
+b00000000000000000000000000001000 #Q
+b00000000000000000000000000001000 "#
+b000000000100 H
+17
+1#d
+1#A
+b00000000000000000000000000001000 #c
+1#q
+b00000000000000000000000000001000 "*
+b0000 [
+b00000 f
+1j
+b000000000100 "l
+1y
+b00000000000000000000000000010011 "P
+1"h
+1#[
+1"\
+1":
+b0000 "m
+1"+
+0#S
+b00000000000000000000000000001000 "e
+b00000000000000000000000000010011 #V
+b00000000000000000000000000010011 #-
+b00000000000000000000000000001100 #l
+0`
+b00001 @
+b00000000000000000000000000010011 ")
+1"s
+b000000001000 "(
+1#F
+b000000000100 "H
+1#7
+#596
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#601
+16
+1O
+b00000000000000000000000000001100 #Q
+1"
+b00000 "1
+b00000000000000000000000000010000 #l
+1"j
+1"^
+b00000000000000000000000000001100 "#
+0#>
+b00000000000000000000000000001100 "e
+17
+1#d
+b000000001100 "(
+b000000001000 "l
+b00000000000000000000000000001100 "*
+b00001 B
+1#q
+b00000 "o
+1j
+0",
+1y
+1`
+1"h
+b00000 @
+b000000001000 H
+1#[
+1#S
+1"\
+1":
+1"+
+b00000000000000000000000000001100 #c
+b00001 "3
+b00000000000000000000000000001100 #B
+b00000000000000000000000000001100 "=
+1"s
+b000000001000 "H
+b00000 0
+0c
+1#F
+1#7
+#606
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#611
+16
+1O
+b000000001100 "H
+b00000000000000000000000000010000 "#
+1"
+b00000000000000000000000000010000 "e
+b00001 l
+b000000001100 H
+1"j
+1"^
+b00000000000000000000000000010100 #l
+b00000000000000000000000000010000 #c
+b00000000000000000000000000010000 "=
+0"_
+b00001 #J
+1",
+b00000000000000000000000000010000 #Q
+0w
+17
+1#d
+0=
+0(
+b00000 B
+1#q
+b000000001100 "l
+b00000000000000000000000000010000 #B
+b00001 "V
+1j
+1y
+1"h
+1c
+1#[
+1#>
+1"\
+1":
+1"+
+b00000 "3
+b000000010000 "(
+0Q
+0^
+0"0
+1"s
+0i
+1#F
+b00000000000000000000000000010000 "*
+1#7
+#616
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#621
+16
+b00001 #C
+1"0
+1#
+1O
+1"
+b00000000000000000000000000011000 #l
+b00000000000000000000000000010100 "#
+1i
+b00000 "V
+1"j
+1"^
+b00001 }
+b00001 #9
+b00000 #J
+b00000 l
+b00000000000000000000000000010100 "e
+1Q
+b00001 "!
+b000000010000 H
+b00001 "y
+17
+1#d
+b000000010000 "H
+b00000000000000000000000000010100 #Q
+1(
+b000000010100 "(
+1#q
+b00001 #(
+b00000000000000000000000000010100 "*
+1j
+1y
+1"h
+b00001 #<
+b00000000000000000000000000010100 #B
+1#[
+1=
+b00001 "K
+b00000000000000000000000000010100 "=
+1"\
+1":
+1"Q
+1"+
+b000000010000 "l
+1"s
+1^
+b00000000000000000000000000010100 #c
+1w
+1#F
+1"_
+1#7
+b00001 |
+#626
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#631
+0"Q
+b00000000000000001010000100000011 "P
+1"
+b00001 "'
+b00001 4
+b00000000000000000000000000011000 "*
+b00000 "!
+b00000000000000001010000100000011 "f
+1"j
+1"^
+b00000000000000001010000100000011 ")
+b00000000000000000000000000011000 #c
+b000000010100 "l
+b000000010100 "H
+1"M
+b00000 "y
+b00000 #9
+17
+b00000 }
+b00000000000000000000000000011000 #Q
+1"`
+1#q
+b00000000000000001010000100000011 m
+b00000 #<
+1"h
+b00000 #(
+1#a
+1":
+1"s
+1"S
+b00000000000000001010000100000011 s
+b00000000000000000000000000011000 "=
+16
+1O
+b00000000000000000000000000011000 #B
+b00000 "K
+b00000000000000001010000100000011 #-
+1+
+b00000 #C
+b00000000000000000000000000011100 #l
+0#
+b000000010100 H
+1#d
+b00000000000000001010000100000011 #V
+b00001 "c
+b000000011000 "(
+1{
+b00010 "Y
+b00000000000000000000000000011000 "e
+b00001 h
+1j
+1y
+1#[
+b00000000000000000000000000011000 "#
+1"\
+1"+
+b00000 |
+b00010 f
+1#F
+1#7
+#636
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#641
+1"
+b00010 0
+b00000000000000000000000000010011 "f
+b00000000000000000000000000011100 #B
+1"^
+1"j
+b00000000000000000000000000010011 s
+b00000000000000000000000000011100 "#
+17
+1#q
+b000000011000 "l
+b00000 f
+b00000000000000000000000000011100 #c
+b00000 "'
+1"h
+1":
+b00000000000000000000000000010011 #V
+1\
+1"4
+1"s
+1"Z
+16
+1O
+b00000 "Y
+0"M
+b000000011100 "(
+b00000 4
+b00000000000000000000000000011100 #Q
+b00000000000000000000000000010011 m
+b000000011000 "H
+b00010 "1
+0+
+b00000000000000000000000000100000 #l
+1#d
+0"S
+b00000 "c
+1#)
+1j
+1y
+b00000000000000000000000000010011 "P
+b000000011000 H
+0"`
+1#[
+b00010 "o
+b00000000000000000000000000011100 "e
+1"\
+1"+
+b00000000000000000000000000011100 "=
+b00000 h
+b00000000000000000000000000010011 #-
+b00000000000000000000000000011100 "*
+b00000000000000000000000000010011 ")
+b00010 @
+0#a
+1#F
+1#7
+0{
+#646
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#651
+16
+1O
+0#)
+1"
+b00000 "1
+b00000000000000000000000000100000 "=
+b00000000000000000000000000100000 #c
+b00000000000000000000000000100000 #B
+b000000011100 H
+b00010 "3
+1"j
+1"^
+b00000000000000000000000000100100 #l
+0\
+b000000100000 "(
+b00000000000000000000000000100000 #Q
+1"6
+17
+1#d
+b000000011100 "H
+b00000 "o
+1#q
+1j
+b00000000000000000000000000100000 "*
+1y
+b00000000000000000000000000100000 "#
+1"h
+b00000 @
+1#[
+b00010 B
+1"\
+1":
+0"Z
+1"+
+1"s
+b00000 0
+0"4
+1#F
+b00000000000000000000000000100000 "e
+1"2
+1#7
+b000000011100 "l
+#656
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#661
+16
+1O
+1"
+b00000000000000000000000000100100 #c
+0"2
+1"j
+1"^
+b00000000000000000000000000100100 "#
+b00000000000000000000000000101000 #l
+0"6
+b000000100100 "(
+1#:
+b00000000000000000000000000100100 #B
+b00010 l
+17
+1#d
+b00000000000000000000000000100100 "e
+b00000 B
+b00010 "V
+1#q
+b000000100000 "l
+1j
+1y
+1"h
+1#[
+b000000100000 "H
+1"\
+1":
+b00000000000000000000000000100100 "=
+1"+
+b00000 "3
+1"s
+b00000000000000000000000000100100 "*
+b000000100000 H
+b00010 #J
+1#F
+1#7
+b00000000000000000000000000100100 #Q
+#666
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#671
+16
+1#
+1O
+1"
+b00000000000000000000000000101000 "#
+b00000000000000000000000000101000 #c
+b00000 "V
+b00000000000000000000000000101000 "=
+b00010 }
+1"j
+1"^
+b00010 #(
+b00000000000000000000000000101100 #l
+b00000 #J
+b00000 l
+b00010 |
+b00010 "K
+b000000100100 H
+b00010 #9
+0#:
+b000000100100 "H
+b000000101000 "(
+17
+1#d
+b00000000000000000000000000101000 "*
+1#q
+b00000000000000000000000000101000 #Q
+b00000000000000000000000000101000 #B
+1j
+1y
+1"h
+1#[
+b00010 "!
+1"\
+1":
+b00010 #C
+1"+
+b00010 #<
+b00010 "y
+1"Q
+1"s
+b000000100100 "l
+1#F
+1#7
+b00000000000000000000000000101000 "e
+#676
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#681
+16
+1O
+0"Q
+1"
+b00000000000000000000000000101100 "e
+b00000000000000000000000000101100 "*
+b00000000000000000000000000101100 #c
+b00000 "K
+b00000 "!
+b00000000000000000000000000101100 "=
+1+
+b00000000000000000000000000101100 #Q
+1"^
+1"j
+b00000 #C
+0#
+b00000 "y
+b00000 #9
+17
+1#d
+b00000000000000000000000000110000 #l
+b00000 }
+b000000101000 H
+b000000101100 "(
+1#q
+1j
+1y
+b00000 #<
+1"h
+b00000 #(
+b00000000000000000000000000101100 "#
+b00010 "'
+1#[
+1"\
+1":
+1"+
+b00000 |
+1"s
+b000000101000 "l
+b00000000000000000000000000101100 #B
+1#F
+b000000101000 "H
+1#7
+#686
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#691
+16
+1O
+b00000000000000000000000000110000 "#
+1"
+b00000000000000000000000000110100 #l
+1"j
+1"^
+b00000000000000000000000000110000 "=
+b00000000000000000000000000110000 "*
+0+
+17
+b000000101100 "H
+1#d
+b00000000000000000000000000110000 "e
+b000000101100 "l
+1#q
+b00000000000000000000000000110000 #c
+1j
+b00000 "'
+1y
+1"h
+1#[
+1"\
+1":
+1"+
+b000000110000 "(
+1"s
+b00000000000000000000000000110000 #B
+1#F
+b00000000000000000000000000110000 #Q
+1#7
+b000000101100 H
+#696
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#701
+16
+1O
+1"
+b00000000000000000000000000110100 "=
+b00000000000000000000000000110100 #c
+1"j
+1"^
+b00000000000000000000000000110100 "#
+b00000000000000000000000000110100 #B
+b000000110000 "l
+17
+1#d
+1#q
+b00000000000000000000000000110100 "e
+1j
+1y
+b000000110100 "(
+1"h
+1#[
+b00000000000000000000000000110100 "*
+b000000110000 H
+1"\
+b00000000000000000000000000111000 #l
+1":
+1"+
+1"s
+1#F
+b00000000000000000000000000110100 #Q
+1#7
+b000000110000 "H
+#706
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#711
+16
+1O
+b000000110100 "H
+1"
+b00000000000000000000000000111000 #c
+1"j
+1"^
+b000000110100 "l
+17
+1#d
+1#q
+1j
+1y
+1"h
+1#[
+b00000000000000000000000000111000 #Q
+1"\
+1":
+1"+
+b00000000000000000000000000111100 #l
+b000000110100 H
+b00000000000000000000000000111000 "=
+1"s
+b00000000000000000000000000111000 "e
+b00000000000000000000000000111000 "#
+b000000111000 "(
+b00000000000000000000000000111000 #B
+1#F
+1#7
+b00000000000000000000000000111000 "*
+#716
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#721
+16
+1O
+1"
+1"j
+1"^
+b00000000000000000000000000111100 "*
+b000000111000 "H
+b00000000000000000000000000111100 #Q
+b00000000000000000000000000111100 #B
+b000000111000 H
+17
+1#d
+1#q
+b00000000000000000000000000111100 #c
+b00000000000000000000000001000000 #l
+1j
+1y
+b000000111000 "l
+1"h
+1#[
+b00000000000000000000000000111100 "#
+1"\
+1":
+b00000000000000000000000000111100 "e
+1"+
+b00000000000000000000000000111100 "=
+b000000111100 "(
+1"s
+1#F
+1#7
+#726
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
+#731
+16
+1O
+1"
+b000000111100 "l
+0"a
+b00000000000000000000000001000000 "e
+b00000000000000000000000000000000 s
+b000001000000 "(
+b00000000000000000000000001000000 "*
+b00000000000000000000000001000000 #Q
+1"j
+1"^
+b1111 $
+b00000000000000000000000000000000 ")
+b00000000000000000000000000000000 "f
+b00000000000000000000000001000000 #c
+17
+1#d
+b00000000000000000000000000000000 "P
+b1111 "<
+b00000000000000000000000001000000 "=
+b000000111100 "H
+1#q
+b000000111100 H
+1j
+b00000000000000000000000000000000 m
+1y
+1"h
+0V
+1#[
+1"\
+1":
+b00000000000000000000000001000000 "#
+1"+
+0F
+b00000000000000000000000000000000 #V
+b00000000000000000000000001000100 #l
+b1111 ##
+1"s
+0"n
+b00000000000000000000000001000000 #B
+1#F
+b00000000000000000000000000000000 #-
+1#7
+#736
+0#7
+0#d
+0"j
+0"\
+0#q
+0j
+0#F
+0y
+07
+0"+
+0O
+06
+0"s
+0"^
+0":
+0"
+0#[
+0"h
