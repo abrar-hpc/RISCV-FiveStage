@@ -353,3 +353,4 @@ target/
 scratchpad.scala
 log/
 index.html
+waveforms/*.vcd
